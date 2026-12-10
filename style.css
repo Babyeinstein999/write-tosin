@@ -14,3 +14,9 @@ button, select { font:inherit; padding:8px 16px; border-radius:8px; border:1px s
 button.main { background:var(--accent); color:var(--on); border-color:var(--accent); }
 button:disabled { opacity:.6; cursor:wait; }
 #count { margin-left:auto; }
+select, ::picker(select) { appearance: base-select; }
+::picker(select) { background:#131313; border:1px solid #444; border-radius:12px; padding:8px; }
+select option { background:#131313; color:#d4dcff; padding:8px 16px; }
+select option:hover, select option:focus { background:#262626; }
+select option:checked { color:#b57bee; font-weight:600; }
+select option::checkmark { display:none; }
