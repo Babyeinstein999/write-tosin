@@ -1,39 +1,39 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>HumanWrite AI</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WriteTosin</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <header><strong>WriteTosin</strong></header>
+  <main>
+    <h1>Make stiff writing sound like a person wrote to you</h1>
+    <p>Paste a draft, pick a tone, and get a clearer version.</p>
 
-<div class="container">
+    <section class="editor">
+      <div class="bar">
+        <button type="button" onclick="pasteText()">Paste</button>
+        <button type="button" onclick="trySample()">Try a sample</button>
+      </div>
+      <textarea id="inputText" maxlength="5000" aria-label="Your draft" placeholder="Type or paste your draft" oninput="updateCount()"></textarea>
+      <div class="bar">
+        <select id="style" aria-label="Tone">
+          <option>Standard</option><option>Professional</option><option>Academic</option>
+          <option>Blog</option><option>Casual</option><option>Creative</option>
+          <option>Scientific</option><option>Technical</option>
+        </select>
+        <span id="count">0 / 5000</span>
+        <button type="button" id="go" class="main" onclick="humanizeText()">Humanize text</button>
+      </div>
+    </section>
 
-    <h1>WriteTosin</h1>
-
-    <p>Turn robotic AI text into natural human writing.</p>
-
-    <textarea id="inputText" placeholder="Paste your AI text here"></textarea>
-
-    <br><br>
-
-    <select id="style">
-        <option>Student</option>
-        <option>Academic</option>
-        <option>Professional</option>
-        <option>Casual</option>
-    </select>
-
-    <br><br>
-
-    <button onclick="humanizeText()">Humanize Text</button>
-
-    <h2>Result</h2>
-
-    <textarea id="outputText"></textarea>
-
-</div>
-
-<script src="script.js"></script>
-
+    <section class="editor">
+      <textarea id="outputText" readonly aria-label="Result" placeholder="Your rewrite appears here"></textarea>
+      <div class="bar"><button type="button" id="copy" onclick="copyText()">Copy result</button></div>
+    </section>
+  </main>
+  <script src="script.js"></script>
 </body>
 </html>
