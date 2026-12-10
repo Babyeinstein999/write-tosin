@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>HumanWrite AI</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+
+    <h1>WriteTosin</h1>
+
+    <p>Turn robotic AI text into natural human writing.</p>
+
+    <textarea id="inputText" placeholder="Paste your AI text here"></textarea>
+
+    <br><br>
+
+    <select id="style">
+        <option>Student</option>
+        <option>Academic</option>
+        <option>Professional</option>
+        <option>Casual</option>
+    </select>
+
+    <br><br>
+
+    <button onclick="humanizeText()">Humanize Text</button>
+
+    <h2>Result</h2>
+
+    <textarea id="outputText"></textarea>
+
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
