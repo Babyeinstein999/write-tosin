@@ -20,3 +20,16 @@ select option { background:#131313; color:#d4dcff; padding:8px 16px; }
 select option:hover, select option:focus { background:#262626; }
 select option:checked { color:#b57bee; font-weight:600; }
 select option::checkmark { display:none; }
+:root { color-scheme: dark; --bg:#0a0507; --box:#170b0c; --text:#fff1e8; --line:#5a2418; --accent:#ff6a1a; --on:#180600; }
+body {
+  min-height:100vh;
+  background:
+    radial-gradient(circle at 85% 0%, #0b5c7a88, transparent 45%),
+    radial-gradient(circle at 20% 100%, #c9210a99, transparent 55%),
+    radial-gradient(circle at 80% 90%, #ff6a1a55, transparent 45%),
+    var(--bg);
+  background-attachment: fixed;
+}
+button.main { background:linear-gradient(90deg, #ffb31a, #ff5a1a, #e0240f); border:0; font-weight:600; }
+header strong { color:#ff8a2a; }
+select option:checked { color:#ff8a2a; }
