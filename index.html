@@ -7,9 +7,16 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Source+Serif+4:ital,wght@0,700;0,800;1,600&display=swap">
 <link rel="stylesheet" href="style.css?v=3"></head>
 <body>
-<header><strong>Write<em>Tosin</em></strong></header>  <main>
+<header>
+  <strong>Write<em>Tosin</em></strong>
+  <nav>
+    <a href="#tool">Humanize</a>
+    <a href="#steps">How it works</a>
+    <a href="#tool" class="cta">Try it free</a>
+  </nav>
+</header>  <main>
     <h1>Make stiff writing sound like a person wrote to you</h1>
-    <p>Paste a draft, pick a tone, and get a clearer version.</p>
+    <p id="tool">Paste a draft, pick a tone, and get a clearer version.</p>
 
     <section class="editor">
       <div class="bar">
@@ -32,7 +39,7 @@
       <textarea id="outputText" readonly aria-label="Result" placeholder="Your rewrite appears here"></textarea>
       <div class="bar"><button type="button" id="copy" onclick="copyText()">Copy result</button></div>
     </section>
-      <section class="steps">
+      <section class="steps" id="steps">
       <h2>Three simple steps</h2>
       <div class="step-grid">
         <article class="step">
