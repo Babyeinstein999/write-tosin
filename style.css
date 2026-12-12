@@ -49,3 +49,21 @@ button.main:hover { background:#1d4a93; }
 select option { background:#ffffff; color:#0f2447; }
 select option:hover, select option:focus { background:#e8eef8; }
 select option:checked { color:#1d4a93; font-weight:600; }
+
+:root { color-scheme: light; --bg:#dfd9d7; --box:#ebe7e5; --text:#093b5d; --line:#71869a; --accent:#093b5d; --on:#ffffff; }
+body { background:#dfd9d7; background-image:none; color:#093b5d; }
+header strong { color:#093b5d; }
+h1 { color:#093b5d; }
+p { color:#3d5a73; }
+.editor { background:#ebe7e5; border-color:#71869a; box-shadow:0 6px 20px #093b5d1f; }
+textarea { background:#f6f3f2; color:#093b5d; border-color:#b9c3cd; }
+textarea::placeholder { color:#5d7387; }
+button, select { background:#f6f3f2; color:#093b5d; border-color:#71869a; }
+button:hover { background:#dce3e9; }
+button.main { background:#093b5d; color:#ffffff; border:0; font-weight:600; }
+button.main:hover { background:#0d4f7c; }
+#count { color:#3d5a73; }
+::picker(select) { background:#f6f3f2; border:1px solid #71869a; }
+select option { background:#f6f3f2; color:#093b5d; }
+select option:hover, select option:focus { background:#dce3e9; }
+select option:checked { color:#093b5d; font-weight:700; }
