@@ -1,5 +1,5 @@
-const SUPABASE_URL = "PASTE_YOUR_PROJECT_URL";
-const SUPABASE_KEY = "PASTE_YOUR_PUBLISHABLE_KEY";
+const SUPABASE_URL = "https://jrkmwncfequccpgjxgbu.supabase.co/";
+const SUPABASE_KEY = "sb_publishable_LhjF3PG4hAgRUsATxEt3ug_TQitCBGq";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const dlg = document.getElementById("authDialog");
