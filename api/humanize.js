@@ -62,12 +62,25 @@ Draft:
 ${text}`;
 
   try {
-    const firstPass = await askModel(rewritePrompt, 0.8);
+    const firstPass = await askModel(rewritePrompt, 0.9);
 
     let finalText = firstPass;
     try {
-      const reviewPrompt = `You are a meticulous proofreader and fact-checker. Below are an ORIGINAL text and a REWRITE of it. Improve the REWRITE and return the corrected version.
+      const reviewPrompt = `You are an experienced human editor.
 
+Your task is to make the rewrite feel naturally written by a real person.
+
+Keep all facts unchanged.
+
+Avoid predictable writing patterns.
+
+Vary the rhythm of sentences.
+
+Allow some sentences to be short and direct.
+
+Avoid making the writing sound overly polished or formulaic.
+
+Return only the revised text.
 Check and fix:
 1. Meaning: every fact, number, name and claim in the ORIGINAL must be in the REWRITE, unchanged. Restore anything dropped or altered. Remove anything the ORIGINAL doesn't support.
 2. Tone: it should stay ${tone}.
@@ -82,7 +95,7 @@ ${text}
 
 REWRITE:
 ${firstPass}`;
-      finalText = await askModel(reviewPrompt, 0.4);
+      finalText = await askModel(reviewPrompt, 0.7);
     } catch (reviewError) {
       console.log("Review step failed, using first pass.", reviewError);
     }
