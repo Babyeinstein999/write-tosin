@@ -109,3 +109,12 @@ details p { margin:10px 0 0; }
 .kicker { font:600 18px 'Inter', sans-serif; letter-spacing:.04em; color:var(--blue); margin:0 0 20px; }
 .hero-cta { display:flex; flex-wrap:wrap; gap:12px; margin:0 0 28px; }
 .hero-cta button.main { padding:14px 28px; font-size:18px; }
+#histDialog { width:min(640px, 94vw); max-height:86vh; }
+#histClose { position:absolute; top:14px; right:14px; border:0; background:none; font-size:28px; padding:4px 10px; }
+#histBtn { padding:10px 20px; border-radius:14px; }
+#histBtn[hidden] { display:none; }
+.hist-item { border:1px solid var(--line); border-radius:18px; padding:14px 18px; margin:12px 0; background:#f8f9fd; }
+.hist-item p { margin:0 0 8px; font-size:16px; }
+.hist-meta { font-size:14px !important; color:var(--text); }
+.hist-actions { display:flex; gap:10px; }
+.hist-actions button { padding:6px 16px; font-size:15px; border-radius:12px; }
