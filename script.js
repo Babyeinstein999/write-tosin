@@ -9,7 +9,7 @@ function addUse() {
 }
 function updateLeft() {
   const left = Math.max(0, FREE_LIMIT - usedCount());
-  $("freeLeft").textContent = left + " free " + (left === 1 ? "rewrite" : "rewrites") + " left";
+  $("freeLeft").textContent = left > 0 ? left + " free " + (left === 1 ? "rewrite" : "rewrites") + " left" : "Free rewrites used"; left + " free " + (left === 1 ? "rewrite" : "rewrites") + " left";
 }
 
 function lockOutput() {
@@ -70,7 +70,7 @@ async function humanizeText() {
     const response = await fetch("/api/humanize", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text, style: $("style").value })
+      body: JSON.stringify({ text, style: $("style").value, strength: $("strength").value })
     });
     const data = await response.json();
     output.value = data.result || data.error;
