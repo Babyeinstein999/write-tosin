@@ -106,3 +106,6 @@ details p { margin:10px 0 0; }
 .site-foot a { color:var(--navy); }
 .faq-home { margin-top:64px; }
 .faq-home h2 { font:800 clamp(28px,5vw,40px)/1.1 'Source Serif 4', Georgia, serif; color:var(--navy); text-align:center; margin:0 0 20px; }
+.kicker { font:600 18px 'Inter', sans-serif; letter-spacing:.04em; color:var(--blue); margin:0 0 20px; }
+.hero-cta { display:flex; flex-wrap:wrap; gap:12px; margin:0 0 28px; }
+.hero-cta button.main { padding:14px 28px; font-size:18px; }
