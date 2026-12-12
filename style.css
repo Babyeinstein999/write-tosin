@@ -39,3 +39,18 @@ header nav a:hover { text-decoration:underline; }
 header nav a.cta { background:var(--navy); color:#fff; padding:10px 20px; border-radius:14px; }
 header nav a.cta:hover { background:var(--blue); text-decoration:none; }
 header nav a:focus-visible { outline:3px solid var(--blue); outline-offset:3px; }
+header nav #authBtn { padding:10px 20px; border-radius:14px; }
+dialog { width:min(440px, 92vw); border:1px solid var(--line); border-radius:28px; padding:32px; background:#ffffff; color:var(--navy); }
+dialog::backdrop { background:#0b1f5c99; }
+dialog h2 { font:800 34px/1.1 'Source Serif 4', Georgia, serif; text-align:center; margin:0 0 8px; }
+.auth-sub { text-align:center; color:var(--text); margin:0 0 20px; font-size:16px; }
+dialog form { display:grid; gap:16px; }
+dialog .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+dialog .row[hidden] { display:none; }
+dialog label { display:grid; gap:6px; font-weight:600; font-size:15px; }
+dialog input { font:inherit; padding:12px 14px; border:1px solid var(--line); border-radius:14px; background:#f8f9fd; color:var(--navy); }
+dialog input:focus-visible { outline:3px solid var(--blue); outline-offset:1px; }
+#authMsg { min-height:1.4em; margin:0; font-size:15px; color:var(--blue); text-align:center; }
+.auth-foot { text-align:center; margin:18px 0 0; font-size:15px; }
+.auth-foot button { border:0; background:none; padding:0; font:inherit; font-weight:600; color:var(--blue); text-decoration:underline; }
+#authClose { position:absolute; top:14px; right:14px; border:0; background:none; font-size:28px; padding:4px 10px; }
