@@ -17,8 +17,10 @@
 <button type="button" id="authBtn">Sign up</button>
   </nav>
 </header>  <main>
-    <h1>Make stiff writing sound like a person wrote to you</h1>
-    <p id="tool">Paste a draft, pick a tone, and get a clearer version.</p>
+    <h1>Humanize AI writing without changing your meaning.</h1>
+<p class="kicker">Natural. Clear. Professional.</p>
+<div class="hero-cta"><button type="button" class="main" onclick="pasteText()">Paste text</button><button type="button" onclick="trySample()">Try a sample</button></div>
+    <p id="tool">Paste your draft, choose a tone and strength, and get a clearer version in seconds.</p>
 
     <section class="editor">
       <div class="bar">
@@ -28,11 +30,11 @@
       <textarea id="inputText" maxlength="5000" aria-label="Your draft" placeholder="Type or paste your draft" oninput="updateCount()"></textarea>
       <div class="bar">
         <select id="style" aria-label="Tone">
-          <option>Standard</option><option>Professional</option><option>Academic</option>
+          <option>Student</option><option>Standard</option><option>Professional</option><option>Academic</option>
           <option>Blog</option><option>Casual</option><option>Creative</option>
           <option>Scientific</option><option>Technical</option>
         </select>
-        <span id="count">0 / 5000</span>
+        <select id="strength" aria-label="Strength"><option>Light</option><option selected>Medium</option><option>Strong</option></select><span id="count">0 / 5000</span>
         <button type="button" id="go" class="main" onclick="humanizeText()">Humanize text</button>
       </div>
     </section>
