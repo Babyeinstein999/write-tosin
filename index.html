@@ -13,7 +13,7 @@
     <a href="#tool">Humanize</a>
     <a href="#steps">How it works</a>
     <a href="#tool" class="cta">Try it free</a>
-    <span id="userBadge" hidden><span id="avatar"></span><span id="userName"></span></span>
+    <button type="button" id="histBtn" hidden onclick="openHistory()">History</button> hidden><span id="avatar"></span><span id="userName"></span></span>
 <button type="button" id="authBtn">Sign up</button>
   </nav>
 </header>  <main>
@@ -112,7 +112,12 @@
   <p class="auth-foot"><span id="authSwitchText">Already have an account? </span><button type="button" id="authSwitch">Sign in</button></p>
 </dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.js"></script>
-<dialog id="planDialog">
+<dialog id="histDialog">
+  <button type="button" id="histClose" aria-label="Close" onclick="document.getElementById('histDialog').close()">×</button>
+  <h2>Your history</h2>
+  <p class="auth-sub">Your 30 most recent rewrites, saved to your account.</p>
+  <div id="histList"></div>
+</dialog>
   <button type="button" id="planClose" aria-label="Close" onclick="document.getElementById('planDialog').close()">×</button>
   <h2>Keep humanizing</h2>
   <p class="auth-sub">You've used your 3 free rewrites. Pick a plan to continue.</p>
