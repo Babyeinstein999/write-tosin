@@ -35,3 +35,17 @@ header strong { color:#ff8a2a; }
 select option:checked { color:#ff8a2a; }
 @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,600;1,700&display=swap');
 
+:root { color-scheme: light; --bg:#ffffff; --box:#f3f6fb; --text:#0f2447; --line:#cfd9ea; --accent:#12305f; --on:#ffffff; }
+body { background:#ffffff; background-image:none; color:var(--text); }
+header strong { color:#12305f; }
+h1 { color:#0f2447; }
+.editor { background:#f3f6fb; box-shadow:0 6px 20px #12305f14; }
+textarea { background:#ffffff; border-color:#cfd9ea; }
+button { background:#ffffff; color:#12305f; border-color:#b9c8e2; }
+button:hover { background:#e8eef8; }
+button.main { background:#12305f; color:#ffffff; border:0; font-weight:600; }
+button.main:hover { background:#1d4a93; }
+::picker(select) { background:#ffffff; border:1px solid #cfd9ea; }
+select option { background:#ffffff; color:#0f2447; }
+select option:hover, select option:focus { background:#e8eef8; }
+select option:checked { color:#1d4a93; font-weight:600; }
