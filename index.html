@@ -13,6 +13,7 @@
     <a href="#tool">Humanize</a>
     <a href="#steps">How it works</a>
     <a href="#tool" class="cta">Try it free</a>
+    <button type="button" id="authBtn">Sign up</button>
   </nav>
 </header>  <main>
     <h1>Make stiff writing sound like a person wrote to you</h1>
@@ -60,6 +61,24 @@
       </div>
     </section>
   </main>
-  <script src="script.js"></script>
+  <dialog id="authDialog">
+  <button type="button" id="authClose" aria-label="Close">×</button>
+  <h2 id="authTitle">Sign up</h2>
+  <p class="auth-sub">Create your account in minutes. No credit card required.</p>
+  <form id="authForm">
+    <div class="row" id="nameRow">
+      <label>First name<input id="firstName" autocomplete="given-name"></label>
+      <label>Last name<input id="lastName" autocomplete="family-name"></label>
+    </div>
+    <label>Email<input id="email" type="email" required autocomplete="email"></label>
+    <label>Password<input id="password" type="password" required minlength="8" autocomplete="new-password"></label>
+    <p id="authMsg" role="status"></p>
+    <button type="submit" id="authSubmit" class="main">Create an account</button>
+  </form>
+  <p class="auth-foot"><span id="authSwitchText">Already have an account? </span><button type="button" id="authSwitch">Sign in</button></p>
+</dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.min.js"></script>
+<script src="auth.js"></script>
+<script src="script.js"></script>
 </body>
 </html>
