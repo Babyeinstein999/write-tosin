@@ -30,3 +30,12 @@ select option::checkmark { display:none; }
 .step h3 { margin:14px 0 8px; font-size:20px; color:var(--navy); }
 .step p { margin:0; font-size:16px; color:var(--text); }
 .num { display:grid; place-items:center; width:40px; height:40px; border-radius:50%; background:var(--navy); color:#fff; font-weight:700; }
+html { scroll-behavior:smooth; }
+#tool, #steps { scroll-margin-top:24px; }
+header { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+header nav { display:flex; align-items:center; gap:24px; font:600 16px 'Inter', sans-serif; }
+header nav a { color:var(--navy); text-decoration:none; }
+header nav a:hover { text-decoration:underline; }
+header nav a.cta { background:var(--navy); color:#fff; padding:10px 20px; border-radius:14px; }
+header nav a.cta:hover { background:var(--blue); text-decoration:none; }
+header nav a:focus-visible { outline:3px solid var(--blue); outline-offset:3px; }
