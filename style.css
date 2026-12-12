@@ -54,3 +54,9 @@ dialog input:focus-visible { outline:3px solid var(--blue); outline-offset:1px; 
 .auth-foot { text-align:center; margin:18px 0 0; font-size:15px; }
 .auth-foot button { border:0; background:none; padding:0; font:inherit; font-weight:600; color:var(--blue); text-decoration:underline; }
 #authClose { position:absolute; top:14px; right:14px; border:0; background:none; font-size:28px; padding:4px 10px; }
+dialog { overflow-x:hidden; }
+dialog form, dialog label { min-width:0; }
+dialog .row { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+dialog input { width:100%; min-width:0; }
+dialog button.main { width:100%; }
+@media (max-width:420px) { dialog .row { grid-template-columns:minmax(0, 1fr); } }
