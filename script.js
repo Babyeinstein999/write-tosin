@@ -74,7 +74,7 @@ async function humanizeText() {
     });
     const data = await response.json();
     output.value = data.result || data.error;
-    if (data.result) { addUse(); updateLeft(); }
+    if (data.result) { addUse(); updateLeft(); saveHistory(text, data.result); }
   } catch {
     output.value = "Couldn't reach the server. Try again.";
   }
@@ -93,3 +93,65 @@ async function copyText() {
 }
 
 updateLeft();
+async function saveHistory(original, rewritten) {
+  if (typeof user === "undefined" || !user) return;
+  await db.from("rewrites").insert({
+    original, rewritten,
+    tone: $("style").value,
+    strength: $("strength").value
+  });
+}
+
+async function openHistory() {
+  const list = $("histList");
+  list.textContent = "Loading...";
+  $("histDialog").showModal();
+
+  const { data, error } = await db
+    .from("rewrites")
+    .select("id, original, rewritten, tone, strength, created_at")
+    .order("created_at", { ascending: false })
+    .limit(30);
+
+  if (error) { list.textContent = "Couldn't load your history."; return; }
+  if (!data.length) { list.textContent = "No saved rewrites yet. Humanize some text and it will appear here."; return; }
+
+  list.textContent = "";
+  data.forEach(row => {
+    const item = document.createElement("div");
+    item.className = "hist-item";
+
+    const meta = document.createElement("p");
+    meta.className = "hist-meta";
+    meta.textContent = new Date(row.created_at).toLocaleString() + " · " + (row.tone || "") + " · " + (row.strength || "");
+
+    const snippet = document.createElement("p");
+    snippet.textContent = row.original.length > 140 ? row.original.slice(0, 140) + "…" : row.original;
+
+    const open = document.createElement("button");
+    open.type = "button";
+    open.textContent = "Open";
+    open.onclick = () => {
+      $("inputText").value = row.original;
+      $("outputText").value = row.rewritten;
+      $("outWrap").classList.remove("locked");
+      updateCount();
+      $("histDialog").close();
+      $("tool").scrollIntoView({ behavior: "smooth" });
+    };
+
+    const del = document.createElement("button");
+    del.type = "button";
+    del.textContent = "Delete";
+    del.onclick = async () => {
+      const { error: delError } = await db.from("rewrites").delete().eq("id", row.id);
+      if (!delError) item.remove();
+    };
+
+    const actions = document.createElement("div");
+    actions.className = "hist-actions";
+    actions.append(open, del);
+    item.append(meta, snippet, actions);
+    list.append(item);
+  });
+}
