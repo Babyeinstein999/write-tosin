@@ -38,8 +38,14 @@
     </section>
 
     <section class="editor">
-      <textarea id="outputText" readonly aria-label="Result" placeholder="Your rewrite appears here"></textarea>
-      <div class="bar"><button type="button" id="copy" onclick="copyText()">Copy result</button></div>
+      <div class="outwrap" id="outWrap">
+  <textarea id="outputText" readonly aria-label="Result" placeholder="Your rewrite appears here"></textarea>
+  <div class="overlay">
+    <p class="pill">You've used your 3 free rewrites</p>
+    <button type="button" class="main" onclick="openPlans()">Unlock more rewrites</button>
+  </div>
+</div>
+      <div class="bar"><button type="button" id="copy" onclick="copyText()">Copy result</button><span id="freeLeft"></span></div>
     </section>
       <section class="steps" id="steps">
       <h2>Three simple steps</h2>
