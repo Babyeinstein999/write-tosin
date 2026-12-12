@@ -1,6 +1,7 @@
 export const config = { maxDuration: 30 };
 
 const TONES = {
+  Student: "natural university student writing: clear, intelligent and authentic, without sounding overly formal or padded",
   Standard: "clear, natural and balanced, like a thoughtful person writing carefully",
   Professional: "polished and direct, like a competent colleague writing to a client",
   Academic: "formal and precise, with measured claims, but not stuffy or padded",
@@ -9,6 +10,12 @@ const TONES = {
   Creative: "vivid and expressive, with fresh imagery and a distinct voice",
   Scientific: "exact and objective, with careful wording and no exaggeration",
   Technical: "precise and practical, with concrete terms and no fluff"
+};
+
+const STRENGTH = {
+  Light: "light polish: fix awkward or repetitive wording and keep the original sentences and structure as much as possible",
+  Medium: "moderate edit: reword sentences for clarity and flow while keeping the original structure and order of ideas",
+  Strong: "full rewrite: rebuild sentences and paragraphs for clarity and natural flow, keeping only the meaning, facts and order of ideas"
 };
 
 const MODEL_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
@@ -40,14 +47,15 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Use POST." });
   }
 
-  const { text, style } = req.body || {};
+  const { text, style, strength } = req.body || {};
   if (!text || text.length > 5000) {
     return res.status(400).json({ error: "Enter 1 to 5000 characters." });
   }
 
   const tone = TONES[style] || TONES.Standard;
+const level = STRENGTH[strength] || STRENGTH.Medium;
 
-  const rewritePrompt = `You are an expert human editor. Rewrite the draft below so it reads like a skilled person wrote it. Tone: ${tone}.
+  const rewritePrompt = `You are an expert human editor. Rewrite the draft below so it reads like a skilled person wrote it. Tone: ${tone}. Editing strength: ${level}.
 
 Rules:
 - Keep every fact, number, name and the overall meaning. Never invent facts, quotes or sources.
