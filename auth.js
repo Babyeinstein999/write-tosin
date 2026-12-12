@@ -23,6 +23,13 @@ function setMode(m) {
 function showUser(u) {
   user = u;
   authBtn.textContent = u ? "Sign out" : "Sign up";
+  document.getElementById("userBadge").hidden = !u;
+  if (u) {
+    const first = (u.user_metadata && u.user_metadata.first_name) || "";
+    const label = first || u.email.split("@")[0];
+    document.getElementById("avatar").textContent = label.charAt(0).toUpperCase();
+    document.getElementById("userName").textContent = first ? "Hi, " + first : u.email;
+  }
 }
 
 authBtn.addEventListener("click", async () => {
