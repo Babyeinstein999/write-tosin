@@ -23,3 +23,10 @@ select option { background:#ffffff; color:var(--navy); padding:8px 16px; }
 select option:hover, select option:focus { background:#e9eefb; }
 select option:checked { font-weight:700; }
 select option::checkmark { display:none; }
+.steps { margin-top:64px; }
+.steps h2 { font:800 clamp(28px,5vw,40px)/1.1 'Source Serif 4', Georgia, serif; color:var(--navy); text-align:center; margin:0 0 28px; }
+.step-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:20px; }
+.step { background:#f8f9fd; border:1px solid var(--line); border-radius:24px; padding:24px; }
+.step h3 { margin:14px 0 8px; font-size:20px; color:var(--navy); }
+.step p { margin:0; font-size:16px; color:var(--text); }
+.num { display:grid; place-items:center; width:40px; height:40px; border-radius:50%; background:var(--navy); color:#fff; font-weight:700; }
