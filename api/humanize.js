@@ -1,3 +1,5 @@
+export const config = { maxDuration: 30 };
+
 const TONES = {
   Standard: "clear, natural and balanced, like a thoughtful person writing carefully",
   Professional: "polished and direct, like a competent colleague writing to a client",
@@ -8,6 +10,30 @@ const TONES = {
   Scientific: "exact and objective, with careful wording and no exaggeration",
   Technical: "precise and practical, with concrete terms and no fluff"
 };
+
+const MODEL_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
+
+async function askModel(prompt, temperature) {
+  const response = await fetch(MODEL_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-goog-api-key": process.env.GEMINI_API_KEY
+    },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: { temperature }
+    })
+  });
+  const data = await response.json();
+  if (!response.ok) {
+    console.log(data);
+    throw new Error(data.error?.message || "AI request failed.");
+  }
+  const out = data.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("").trim();
+  if (!out) throw new Error("No result. Try again.");
+  return out;
+}
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
@@ -21,7 +47,7 @@ export default async function handler(req, res) {
 
   const tone = TONES[style] || TONES.Standard;
 
-  const prompt = `You are an expert human editor. Rewrite the draft below so it reads like a skilled person wrote it. Tone: ${tone}.
+  const rewritePrompt = `You are an expert human editor. Rewrite the draft below so it reads like a skilled person wrote it. Tone: ${tone}.
 
 Rules:
 - Keep every fact, number, name and the overall meaning. Never invent facts, quotes or sources.
@@ -36,31 +62,34 @@ Draft:
 ${text}`;
 
   try {
-    const response = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": process.env.GEMINI_API_KEY
-        },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { temperature: 0.8 }
-        })
-      }
-    );
-    const data = await response.json();
+    const firstPass = await askModel(rewritePrompt, 0.8);
 
-    if (!response.ok) {
-      console.log(data);
-      return res.status(response.status).json({ error: data.error?.message || "AI request failed." });
+    let finalText = firstPass;
+    try {
+      const reviewPrompt = `You are a meticulous proofreader and fact-checker. Below are an ORIGINAL text and a REWRITE of it. Improve the REWRITE and return the corrected version.
+
+Check and fix:
+1. Meaning: every fact, number, name and claim in the ORIGINAL must be in the REWRITE, unchanged. Restore anything dropped or altered. Remove anything the ORIGINAL doesn't support.
+2. Tone: it should stay ${tone}.
+3. Clarity: fix awkward, vague or repetitive phrasing, and any remaining filler or stock phrases.
+4. Correctness: fix grammar, spelling and punctuation.
+5. Don't make it longer than needed, and don't add new ideas.
+
+Return only the final text, with no introduction, notes or labels.
+
+ORIGINAL:
+${text}
+
+REWRITE:
+${firstPass}`;
+      finalText = await askModel(reviewPrompt, 0.4);
+    } catch (reviewError) {
+      console.log("Review step failed, using first pass.", reviewError);
     }
 
-    const result = data.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("");
-    return res.status(200).json({ result: result || "No result. Try again." });
+    return res.status(200).json({ result: finalText });
   } catch (error) {
     console.log(error);
-    return res.status(500).json({ error: "Server error. Try again." });
+    return res.status(500).json({ error: error.message || "Server error. Try again." });
   }
 }
