@@ -58,13 +58,16 @@ const level = STRENGTH[strength] || STRENGTH.Medium;
   const rewritePrompt =`You are an expert human editor. Rewrite the draft below so it reads like a skilled person wrote it. Tone: ${tone}. Editing strength: ${level}.
 
 Rules:
-- Keep every fact, number, name and the overall meaning. Never invent facts, quotes or sources.
-- Cut filler and stock phrases ("it is important to note", "in today's world", "in conclusion", "delve", "furthermore", "plays a crucial role").
-- Vary sentence length. Mix short, direct sentences with longer ones. Don't start many sentences the same way.
-- Prefer concrete, specific words over vague abstract ones. Use active voice where it reads better.
-- Keep the paragraph structure unless it hurts clarity. Avoid forced lists and neat "rule of three" patterns.
-- Don't add jokes, slang, typos or mistakes. The result should simply be good writing.
-- Return only the rewritten text, with no introduction or notes.​‌
+- Preserve all facts, names, numbers, and conclusions.
+- Preserve the overall meaning.
+- You may completely reorganize sentences and paragraphs.
+- Do not mirror the original sentence structure.
+- Do not rely on simple synonym replacement.
+- Re-express ideas from a fresh perspective.
+- Use natural variation in pacing, emphasis, and transitions.
+- The result should feel like an original piece of writing that communicates the same information.
+- Do not add information that is not supported by the original text.
+- Do not remove important information.​‌
 
 
 
