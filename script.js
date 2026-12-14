@@ -1,4 +1,8 @@
 const $ = id => document.getElementById(id);
+const ADMIN_EMAILS = ["tosinaoloko@gmail.com"];
+function isAdmin() {
+  return typeof user !== "undefined" && user && user.email && ADMIN_EMAILS.includes(user.email.toLowerCase());
+}
 const FREE_LIMIT = 3;
 
 function usedCount() {
@@ -9,8 +13,8 @@ function addUse() {
 }
 function updateLeft() {
   const left = Math.max(0, FREE_LIMIT - usedCount());
-  $("freeLeft").textContent = left > 0 ? left + " free " + (left === 1 ? "rewrite" : "rewrites") + " left" : "Free rewrites used"; left + " free " + (left === 1 ? "rewrite" : "rewrites") + " left";
-}
+if (isAdmin()) { $("freeLeft").textContent = "Admin: unlimited rewrites"; $("outWrap").classList.remove("locked"); return; }
+$("freeLeft").textContent = left > 0 ? left + " free " + (left === 1 ? "rewrite" : "rewrites") + " left" : "Free rewrites used";}
 
 function lockOutput() {
   $("outputText").value = "A clearer version of your text would appear here, with the same meaning and a natural tone. Choose a plan to keep humanizing your writing and see the full result.";
@@ -58,7 +62,7 @@ async function humanizeText() {
   const output = $("outputText");
   if (!text) { output.value = "Paste some text first."; return; }
 
-  if (usedCount() >= FREE_LIMIT) {
+  if (!isAdmin() && usedCount() >= FREE_LIMIT) {
     lockOutput();
     openPlans();
     return;
