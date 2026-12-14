@@ -6,119 +6,80 @@
   <title>WriteTosin | Humanize AI writing in seconds</title>
   <meta name="description" content="WriteTosin rewrites stiff or AI-generated drafts so they read clearly and naturally, with your meaning unchanged.">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Source+Serif+4:ital,wght@0,700;0,800;1,600&display=swap">
-  <link rel="stylesheet" href="style.css?v=9">
+  <link rel="stylesheet" href="style.css?v=10">
+  <script>document.documentElement.classList.add("js");</script>
 </head>
-<body>
+<body class="landing">
   <header>
-    <strong>Write<em>Tosin</em></strong>
+    <a href="/" class="brand"><strong>Write<em>Tosin</em></strong></a>
     <nav>
-      <a href="#tool">Humanize</a>
-      <a href="#steps">How it works</a>
       <a href="/blog.html">Guides</a>
-      <a href="#tool" class="cta">Try it free</a>
-      <button type="button" id="histBtn" hidden onclick="openHistory()">History</button>
-      <span id="userBadge" hidden><span id="avatar"></span><span id="userName"></span></span>
-      <button type="button" id="authBtn">Sign up</button>
+      <a href="/faq.html">FAQ</a>
+      <a href="/app.html" class="cta">Sign in</a>
     </nav>
   </header>
-  <main>
-    <h1>Humanize AI writing in seconds.</h1>
-    <p class="kicker">Natural. Clear. Professional.</p>
-    <div class="hero-cta"><button type="button" class="main" onclick="pasteText(); document.getElementById('tool').scrollIntoView({behavior:'smooth'})">Paste text</button><button type="button" onclick="trySample(); document.getElementById('tool').scrollIntoView({behavior:'smooth'})">Try a sample</button></div>
-    <p id="tool">Keep your meaning. Choose a tone and strength, and get a clearer version below.</p>
 
-    <section class="editor">
-      <div class="bar">
-        <button type="button" onclick="pasteText()">Paste</button>
-        <button type="button" onclick="trySample()">Try a sample</button>
+  <main class="lp">
+    <section class="hero">
+      <div class="hero-text">
+        <h1>Humanize AI writing <span class="accent">in seconds.</span></h1>
+        <p class="lead">Turn stiff, repetitive drafts into clear, natural writing. Same meaning, better flow, in the tone you choose.</p>
+        <a href="/app.html" class="big-btn">Open WriteTosin →</a>
+        <p class="small">3 free rewrites. No credit card needed.</p>
       </div>
-      <textarea id="inputText" maxlength="5000" aria-label="Your draft" placeholder="Type or paste your draft" oninput="updateCount()"></textarea>
-      <div class="bar">
-        <select id="style" aria-label="Tone">
-          <option>Student</option><option>Standard</option><option>Professional</option><option>Academic</option>
-          <option>Blog</option><option>Casual</option><option>Creative</option>
-          <option>Scientific</option><option>Technical</option>
-        </select>
-        <select id="strength" aria-label="Strength"><option>Light</option><option selected>Medium</option><option>Strong</option></select>
-        <span id="count">0 / 5000</span>
-        <button type="button" id="go" class="main" onclick="humanizeText()">Humanize text</button>
+      <div class="demo" aria-label="Example rewrite">
+        <p class="demo-label">Before</p>
+        <p class="demo-text">It is important to note that our team is committed to leveraging innovative solutions in order to enhance the overall customer experience.</p>
+        <p class="demo-label after">After (Professional, Medium)</p>
+        <p class="demo-text">Our team is committed to using new ideas to improve the customer experience.</p>
       </div>
     </section>
 
-    <section class="editor">
-      <div class="outwrap" id="outWrap">
-        <textarea id="outputText" readonly aria-label="Result" placeholder="Your rewrite appears here"></textarea>
-        <div class="overlay">
-          <p class="pill">You've used your 3 free rewrites</p>
-          <button type="button" class="main" onclick="openPlans()">Unlock more rewrites</button>
-        </div>
-      </div>
-      <div class="bar"><button type="button" id="copy" onclick="copyText()">Copy result</button><span id="freeLeft"></span></div>
-    </section>
-
-    <section class="steps" id="steps">
-      <h2>Three simple steps</h2>
+    <section class="reveal">
+      <h2 class="center">WriteTosin makes editing <span class="accent">simple.</span></h2>
       <div class="step-grid">
-        <article class="step"><span class="num">1</span><h3>Copy your draft</h3><p>Take text from an email, essay, report or any AI chat tool. Plain text works best.</p></article>
-        <article class="step"><span class="num">2</span><h3>Paste it in and pick a tone</h3><p>Drop it in the box above, then choose a tone and how strongly it should be edited.</p></article>
-        <article class="step"><span class="num">3</span><h3>Click Humanize text</h3><p>In a few seconds you get a clearer version with the same meaning. Copy it and check it before you use it.</p></article>
+        <article class="step"><span class="num">1</span><h3>Paste anything</h3><p>An email, essay draft, report or text from any AI chat tool.</p></article>
+        <article class="step"><span class="num">2</span><h3>Pick tone and strength</h3><p>Student, Professional, Casual and more, from a light polish to a full rewrite.</p></article>
+        <article class="step"><span class="num">3</span><h3>Get a clearer version</h3><p>Copy it, check it against your original, and make it yours.</p></article>
       </div>
     </section>
 
-    <section class="faq-home">
-      <h2>Common questions</h2>
+    <section class="reveal">
+      <h2 class="center">But wait, <span class="accent">there's more.</span></h2>
+      <p class="center sub">Built for students and professionals who want writing that sounds like a person.</p>
+      <div class="more-grid">
+        <article class="more wide"><h3>Nine tones</h3><p>Student, Standard, Professional, Academic, Blog, Casual, Creative, Scientific and Technical. Pick the voice that fits the job.</p></article>
+        <article class="more"><h3>You control the strength</h3><p>Light polish, Medium edit or a Strong rewrite.</p></article>
+        <article class="more"><h3>Saved history</h3><p>Sign in and come back to your past rewrites any time.</p></article>
+        <article class="more soon"><span class="tag">Coming soon</span><h3>Flashcards</h3><p>Turn your study notes into question-and-answer cards.</p></article>
+        <article class="more soon"><span class="tag">Coming soon</span><h3>Assignment helper</h3><p>Plan, outline and get feedback on your own work.</p></article>
+      </div>
+    </section>
+
+    <section class="faq-home reveal">
+      <h2>Frequently asked questions</h2>
       <details><summary>Is WriteTosin free?</summary><p>You get 3 free rewrites. After that you can choose a plan to continue.</p></details>
       <details><summary>Will my meaning stay the same?</summary><p>The tool is told to keep facts, numbers and names unchanged, but AI can make mistakes, so always read the result.</p></details>
-      <details><summary>Does it guarantee AI detectors won't flag my text?</summary><p>No. Detectors are unreliable, and we don't promise any score. WriteTosin is built to improve clarity and readability.</p></details>
-      <p style="text-align:center"><a href="/faq.html">See all questions</a></p>
+      <details><summary>Does it guarantee AI detectors won't flag my text?</summary><p>No. Detectors are unreliable and we don't promise any score. WriteTosin is built to improve clarity and readability.</p></details>
+      <details><summary>Can I use it for school or work?</summary><p>That depends on your school or employer's rules on AI. Follow them and disclose AI help where it's required.</p></details>
+      <p class="center"><a href="/faq.html">See all questions</a></p>
+    </section>
+
+    <section class="cta-card reveal">
+      <h2>Start writing <span class="accent">better</span> today</h2>
+      <p>Paste a draft and see the difference in seconds.</p>
+      <a href="/app.html" class="big-btn">Open WriteTosin →</a>
     </section>
   </main>
 
   <footer class="site-foot"><nav><a href="/">Home</a><a href="/blog.html">Guides</a><a href="/faq.html">FAQ</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/contact.html">Contact</a></nav><p>© 2026 WriteTosin</p></footer>
 
-  <dialog id="authDialog">
-    <button type="button" id="authClose" aria-label="Close">×</button>
-    <h2 id="authTitle">Sign up</h2>
-    <p class="auth-sub">Create your account in minutes. No credit card required.</p>
-    <form id="authForm">
-      <div class="row" id="nameRow">
-        <label>First name<input id="firstName" autocomplete="given-name"></label>
-        <label>Last name<input id="lastName" autocomplete="family-name"></label>
-      </div>
-      <label>Email<input id="email" type="email" required autocomplete="email"></label>
-      <label>Password<input id="password" type="password" required minlength="8" autocomplete="new-password"></label>
-      <p id="authMsg" role="status"></p>
-      <button type="submit" id="authSubmit" class="main">Create an account</button>
-    </form>
-    <p class="auth-foot"><span id="authSwitchText">Already have an account? </span><button type="button" id="authSwitch">Sign in</button></p>
-  </dialog>
-
-  <dialog id="histDialog">
-    <button type="button" id="histClose" aria-label="Close" onclick="document.getElementById('histDialog').close()">×</button>
-    <h2>Your history</h2>
-    <p class="auth-sub">Your 30 most recent rewrites, saved to your account.</p>
-    <div id="histList"></div>
-  </dialog>
-
-  <dialog id="planDialog">
-    <button type="button" id="planClose" aria-label="Close" onclick="document.getElementById('planDialog').close()">×</button>
-    <h2>Keep humanizing</h2>
-    <p class="auth-sub">You've used your 3 free rewrites. Pick a plan to continue.</p>
-    <div class="seg">
-      <button type="button" data-period="monthly" class="on" onclick="setPeriod('monthly')">Monthly</button>
-      <button type="button" data-period="yearly" onclick="setPeriod('yearly')">Yearly</button>
-    </div>
-    <div class="plans">
-      <article class="plan"><h3>Starter</h3><p class="amount"><span class="price" data-monthly="6" data-yearly="5">$6</span> /mo</p><p class="words">10,000 words / month</p><ul><li>All tones</li><li>Texts up to 5,000 characters</li><li>Email support</li></ul><button type="button" onclick="choosePlan()">Choose Starter</button></article>
-      <article class="plan popular"><span class="badge">Most popular</span><h3>Plus</h3><p class="amount"><span class="price" data-monthly="12" data-yearly="10">$12</span> /mo</p><p class="words">25,000 words / month</p><ul><li>All tones</li><li>Texts up to 5,000 characters</li><li>Faster results</li></ul><button type="button" class="main" onclick="choosePlan()">Choose Plus</button></article>
-      <article class="plan"><h3>Pro</h3><p class="amount"><span class="price" data-monthly="24" data-yearly="19">$24</span> /mo</p><p class="words">60,000 words / month</p><ul><li>All tones</li><li>Texts up to 5,000 characters</li><li>Priority support</li></ul><button type="button" onclick="choosePlan()">Choose Pro</button></article>
-    </div>
-    <p id="billNote" class="auth-sub">Billed monthly</p>
-    <p id="planMsg" role="status"></p>
-  </dialog>
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.js"></script>
-  <script src="auth.js"></script>
-  <script src="script.js"></script>
+  <script>
+    const items = document.querySelectorAll(".reveal");
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
+      const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .15 });
+      items.forEach(el => io.observe(el));
+    } else { items.forEach(el => el.classList.add("in")); }
+  </script>
 </body>
 </html>
