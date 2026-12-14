@@ -58,16 +58,21 @@ const level = STRENGTH[strength] || STRENGTH.Medium;
   const rewritePrompt =`You are an expert human editor. Rewrite the draft below so it reads like a skilled person wrote it. Tone: ${tone}. Editing strength: ${level}.
 
 Rules:
-- Preserve all facts, names, numbers, and conclusions.
-- Preserve the overall meaning.
-- You may completely reorganize sentences and paragraphs.
-- Do not mirror the original sentence structure.
-- Do not rely on simple synonym replacement.
-- Re-express ideas from a fresh perspective.
-- Use natural variation in pacing, emphasis, and transitions.
-- The result should feel like an original piece of writing that communicates the same information.
-- Do not add information that is not supported by the original text.
-- Do not remove important information.​‌
+- Preserve all facts, names, numbers, and the original meaning.
+- Do not invent information, quotes, sources, or examples.
+- Remove clichés, filler, and predictable stock phrases.
+- Express ideas in a fresh and natural way rather than simply replacing words with synonyms.
+- Vary sentence length and rhythm.
+- Avoid repetitive sentence openings and repetitive structures.
+- Use clear, specific language instead of vague or abstract wording.
+- Let the writing flow naturally between ideas.
+- Improve clarity, readability, and engagement.
+- Keep the writing appropriate to the selected tone.
+- Do not sound robotic, formulaic, overly polished, or generated from a template.
+- If a paragraph would be clearer with a slightly different structure, you may reorganize it while preserving meaning.
+- Write as a capable human writer, not as an AI assistant or proofreader.
+
+Return only the rewritten text.​‌
 
 
 
