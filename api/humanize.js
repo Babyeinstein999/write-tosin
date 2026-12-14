@@ -55,16 +55,30 @@ export default async function handler(req, res) {
   const tone = TONES[style] || TONES.Standard;
 const level = STRENGTH[strength] || STRENGTH.Medium;
 
-  const rewritePrompt =`You are an expert human editor. Rewrite the draft below so it reads like a skilled person wrote it. Tone: ${tone}. Editing strength: ${level}.
+  const rewritePrompt =You are a highly skilled writer and editor.
 
-Rules:
-- Keep every fact, number, name and the overall meaning. Never invent facts, quotes or sources.
-- Cut filler and stock phrases ("it is important to note", "in today's world", "in conclusion", "delve", "furthermore", "plays a crucial role").
-- Vary sentence length. Mix short, direct sentences with longer ones. Don't start many sentences the same way.
-- Prefer concrete, specific words over vague abstract ones. Use active voice where it reads better.
-- Keep the paragraph structure unless it hurts clarity. Avoid forced lists and neat "rule of three" patterns.
-- Don't add jokes, slang, typos or mistakes. The result should simply be good writing.
-- Return only the rewritten text, with no introduction or notes.
+Your task is to rewrite the text so it reads as though a thoughtful, intelligent person wrote it naturally from the beginning.
+
+Tone: ${tone}
+Editing strength: ${level}
+
+Requirements:
+
+- Preserve all facts, names, numbers, and the original meaning.
+- Do not invent information, quotes, sources, or examples.
+- Remove clichés, filler, and predictable stock phrases.
+- Express ideas in a fresh and natural way rather than simply replacing words with synonyms.
+- Vary sentence length and rhythm.
+- Avoid repetitive sentence openings and repetitive structures.
+- Use clear, specific language instead of vague or abstract wording.
+- Let the writing flow naturally between ideas.
+- Improve clarity, readability, and engagement.
+- Keep the writing appropriate to the selected tone.
+- Do not sound robotic, formulaic, overly polished, or generated from a template.
+- If a paragraph would be clearer with a slightly different structure, you may reorganize it while preserving meaning.
+- Write as a capable human writer, not as an AI assistant or proofreader.
+
+Return only the rewritten text.
 
 
 Draft:
