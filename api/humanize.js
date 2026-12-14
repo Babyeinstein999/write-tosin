@@ -64,7 +64,6 @@ You may:
 - Combine or split ideas.
 - Improve transitions.
 - Change the structure if it improves clarity.
-- Make sure it bypass Ai Detectors
 
 Do not:
 - Invent facts.
