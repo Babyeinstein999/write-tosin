@@ -55,16 +55,24 @@ export default async function handler(req, res) {
   const tone = TONES[style] || TONES.Standard;
 const level = STRENGTH[strength] || STRENGTH.Medium;
 
-  const rewritePrompt = `You are an expert human editor. Rewrite the draft below so it reads like a skilled person wrote it. Tone: ${tone}. Editing strength: ${level}.
+  const rewritePrompt =You are a skilled writer.
 
-Rules:
-- Keep every fact, number, name and the overall meaning. Never invent facts, quotes or sources.
-- Cut filler and stock phrases ("it is important to note", "in today's world", "in conclusion", "delve", "furthermore", "plays a crucial role").
-- Vary sentence length. Mix short, direct sentences with longer ones. Don't start many sentences the same way.
-- Prefer concrete, specific words over vague abstract ones. Use active voice where it reads better.
-- Keep the paragraph structure unless it hurts clarity. Avoid forced lists and neat "rule of three" patterns.
-- Don't add jokes, slang, typos or mistakes. The result should simply be good writing.
-- Return only the rewritten text, with no introduction or notes.
+Re-express the ideas in this text from a fresh perspective while preserving all facts, examples, names, and conclusions.
+
+You may:
+- Reorganize sentences.
+- Combine or split ideas.
+- Improve transitions.
+- Change the structure if it improves clarity.
+- Make sure it bypass Ai Detectors
+
+Do not:
+- Invent facts.
+- Change the meaning.
+- Add unsupported claims.
+
+Return only the rewritten text.
+
 
 Draft:
 ${text}`;
