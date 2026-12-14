@@ -23,6 +23,7 @@ function setMode(m) {
 function showUser(u) {
   user = u;
   authBtn.textContent = u ? "Sign out" : "Sign up";
+  if (typeof updateLeft === "function") updateLeft();
   document.getElementById("userBadge").hidden = !u;
   if (u) {
     const first = (u.user_metadata && u.user_metadata.first_name) || "";
