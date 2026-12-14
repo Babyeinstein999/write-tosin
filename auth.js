@@ -25,6 +25,7 @@ function showUser(u) {
   authBtn.textContent = u ? "Sign out" : "Sign up";
   if (typeof updateLeft === "function") updateLeft();
   document.getElementById("userBadge").hidden = !u;
+  histBtn
   if (u) {
     const first = (u.user_metadata && u.user_metadata.first_name) || "";
     const label = first || u.email.split("@")[0];
