@@ -1,4 +1,21 @@
-:root { color-scheme: light; --navy:#0b1f5c; --blue:#13349a; --text:#47506a; --line:#dfe4ef; }
+:root {
+  color-scheme: light;
+  --navy:#0b1f5c;
+  --blue:#13349a;
+  --text:#47506a;
+  --line:#dfe4ef;
+
+  --surface:#ffffff;
+  --surface-soft:#f8f9fd;
+
+  --shadow-sm: 0 4px 12px rgba(11,31,92,.05);
+  --shadow-md: 0 12px 32px rgba(11,31,92,.08);
+  --shadow-lg: 0 24px 60px rgba(11,31,92,.12);
+
+  --radius-sm:16px;
+  --radius-md:24px;
+  --radius-lg:32px;
+}
 * { box-sizing: border-box; }
 body { margin:0; background:#f4f6fb; color:var(--text); font:18px/1.6 'Inter', 'Segoe UI', sans-serif; }
 header { padding:28px 24px 0; max-width:900px; margin:0 auto; font:700 clamp(32px,6vw,44px)/1 'Source Serif 4', Georgia, serif; letter-spacing:-0.02em; color:#111; }
