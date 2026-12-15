@@ -185,3 +185,13 @@ main:not(.doc) > h1 { text-align:center; font-size:clamp(42px,9vw,84px); line-he
 .js .reveal { opacity:0; transform:translateY(24px); transition:opacity .6s ease, transform .6s ease; }
 .js .reveal.in { opacity:1; transform:none; }
 @media (prefers-reduced-motion: reduce) { .js .reveal { opacity:1; transform:none; transition:none; } }
+.demo-chip{
+  display:inline-block;
+  background:#eef2ff;
+  color:var(--navy);
+  font-weight:600;
+  font-size:14px;
+  padding:8px 14px;
+  border-radius:999px;
+  margin:0 8px 12px 0;
+}
