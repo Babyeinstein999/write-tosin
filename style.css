@@ -30,8 +30,18 @@ textarea { display:block; width:100%; min-height:240px; padding:20px; border:1px
 textarea::placeholder { color:#6a738c; }
 button, select { font:600 17px 'Inter', sans-serif; padding:12px 24px; border-radius:16px; border:1.5px solid var(--navy); background:#ffffff; color:var(--navy); cursor:pointer; }
 button:hover { background:#e9eefb; }
-button.main { background:var(--navy); color:#ffffff; }
-button.main:hover { background:var(--blue); }
+button.main{
+  background:var(--navy);
+  color:#ffffff;
+  border:none;
+  box-shadow:var(--shadow-md);
+  transition:.25s ease;
+}
+
+button.main:hover{
+  background:var(--blue);
+  transform:translateY(-2px);
+}
 button:disabled { opacity:.6; cursor:wait; }
 #count { margin-left:auto; font-size:15px; }
 select, ::picker(select) { appearance: base-select; }
