@@ -25,7 +25,14 @@ header em { color:var(--blue); font-style:italic; font-weight:600; }
 main { max-width:900px; margin:0 auto; padding:24px; }
 h1 { font:800 clamp(36px,7vw,64px)/1.05 'Source Serif 4', Georgia, serif; letter-spacing:-0.025em; color:var(--navy); margin:24px 0 20px; }
 main > p { font-size:clamp(18px,3vw,22px); color:var(--text); margin:0 0 32px; max-width:34em; }
-.editor { background:#f8f9fd; border:1px solid var(--line); border-radius:28px; margin-top:24px; padding:8px; }
+.editor {
+  background:#ffffff;
+  border:1px solid var(--line);
+  border-radius:28px;
+  margin-top:24px;
+  padding:12px;
+  box-shadow:var(--shadow-sm);
+}
 .bar { display:flex; flex-wrap:wrap; gap:12px; align-items:center; padding:14px; }
 textarea { display:block; width:100%; min-height:240px; padding:20px; border:1px solid var(--line); border-radius:18px; background:#ffffff; color:var(--navy); font:inherit; resize:vertical; }
 textarea::placeholder { color:#6a738c; }
