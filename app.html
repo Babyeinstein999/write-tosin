@@ -30,12 +30,52 @@
       </div>
       <textarea id="inputText" maxlength="5000" aria-label="Your draft" placeholder="Type or paste your draft" oninput="updateCount()"></textarea>
       <div class="bar">
-        <select id="style" aria-label="Tone">
+        <div class="setting-group">
+<label for="style">Writing Tone</label>
+
+<select id="style" aria-label="Tone">
           <option>Student</option><option>Standard</option><option>Professional</option><option>Academic</option>
           <option>Blog</option><option>Casual</option><option>Creative</option>
           <option>Scientific</option><option>Technical</option>
         </select>
-        <select id="strength" aria-label="Strength"><option>Light</option><option selected>Medium</option><option>Strong</option></select>
+          <p class="setting-help">
+Choose the writing voice that best matches your goal.
+</p>
+
+</div>
+        <div class="setting-group">
+
+<label for="strength">Editing Strength</label>
+
+<select id="strength" aria-label="Strength">
+<option>Light</option>
+<option selected>Medium</option>
+<option>Strong</option>
+</select>
+
+<p class="setting-help">
+Select how much the original writing should be changed.
+</p>
+
+</div>
+        <div class="strength-info">
+
+<p>
+<strong>Light Polish</strong><br>
+Fix grammar, punctuation and awkward wording while keeping the original structure.
+</p>
+
+<p>
+<strong>Medium Edit</strong><br>
+Improve clarity, sentence flow and readability while preserving meaning.
+</p>
+
+<p>
+<strong>Strong Rewrite</strong><br>
+Rebuild sentences more extensively while keeping the same facts and intent.
+</p>
+
+</div>
         <span id="count">0 / 5000</span>
         <button type="button" id="go" class="main" onclick="humanizeText()">Humanize text</button>
       </div>
