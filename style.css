@@ -229,3 +229,19 @@ main:not(.doc) > h1 { text-align:center; font-size:clamp(42px,9vw,84px); line-he
   font-size:14px;
   line-height:1.5;
 }
+.editor-title{
+  margin:12px 14px 4px;
+  color:var(--navy);
+  font-size:20px;
+  font-weight:700;
+}
+
+.editor-subtitle{
+  margin:0 14px 12px;
+  color:var(--text);
+  font-size:14px;
+}
+
+.editor{
+  box-shadow:var(--shadow-sm);
+}
