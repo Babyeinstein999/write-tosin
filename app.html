@@ -28,6 +28,12 @@
         <button type="button" onclick="pasteText()">Paste</button>
         <button type="button" onclick="trySample()">Try a sample</button>
       </div>
+      <h3 class="editor-title">Original Draft</h3>
+
+<p class="editor-subtitle">
+Paste or write the text you want to improve.
+</p>
+
       <textarea id="inputText" maxlength="5000" aria-label="Your draft" placeholder="Type or paste your draft" oninput="updateCount()"></textarea>
       <div class="bar">
         <div class="setting-group">
@@ -83,6 +89,11 @@ Rebuild sentences more extensively while keeping the same facts and intent.
 
     <section class="editor">
       <div class="outwrap" id="outWrap">
+        <h3 class="editor-title">Rewritten Version</h3>
+
+<p class="editor-subtitle">
+Your improved writing will appear here.
+</p>
         <textarea id="outputText" readonly aria-label="Result" placeholder="Your rewrite appears here"></textarea>
         <div class="overlay">
           <p class="pill">You've used your 3 free rewrites</p>
