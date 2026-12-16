@@ -195,3 +195,37 @@ main:not(.doc) > h1 { text-align:center; font-size:clamp(42px,9vw,84px); line-he
   border-radius:999px;
   margin:0 8px 12px 0;
 }
+.setting-group{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  min-width:220px;
+}
+
+.setting-group label{
+  font-size:14px;
+  font-weight:700;
+  color:var(--navy);
+}
+
+.setting-help{
+  font-size:13px;
+  color:var(--text);
+  margin:0;
+}
+
+.strength-info{
+  display:grid;
+  gap:10px;
+  margin:12px 0;
+  padding:14px;
+  border-radius:18px;
+  background:#f8f9fd;
+  border:1px solid var(--line);
+}
+
+.strength-info p{
+  margin:0;
+  font-size:14px;
+  line-height:1.5;
+}
