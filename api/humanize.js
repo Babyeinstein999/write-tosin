@@ -15,33 +15,73 @@ const TONES = {
 const STRENGTH = {
   Light: "light polish: fix awkward or repetitive wording and keep the original sentences and structure as much as possible",
   Medium: "moderate edit: reword sentences for clarity and flow while keeping the original structure and order of ideas",
-  Strong: "full rewrite: rebuild sentences and paragraphs for clarity and natural flow, keeping only the meaning, facts and order of ideas"
+  Strong: "substantial rewrite: express the original ideas in a fresh, natural voice. Reconstruct sentences and paragraphs where useful, vary sentence structure and rhythm, and improve clarity and flow. You may reorganize ideas when doing so improves readability or coherence. Preserve every fact, claim, nuance, and the intended meaning. Do not invent information, add unnecessary detail, or force an informal tone."
 };
 
 const MODEL_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
 
 async function askModel(prompt, temperature) {
-  const response = await fetch(MODEL_URL, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "x-goog-api-key": process.env.GEMINI_API_KEY
-    },
-    body: JSON.stringify({
-      contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: { temperature }
-    })
-  });
-  const data = await response.json();
-  if (!response.ok) {
-    console.log(data);
-    throw new Error(data.error?.message || "AI request failed.");
-  }
-  const out = data.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("").trim();
-  if (!out) throw new Error("No result. Try again.");
-  return out;
-}
+  const maxAttempts = 2;
 
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      const response = await fetch(MODEL_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": process.env.GEMINI_API_KEY
+        },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { temperature }
+        })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        if (response.status === 503 && attempt < maxAttempts) {
+          await new Promise(resolve => setTimeout(resolve, 1000));
+          continue;
+        }
+
+        console.log(data);
+
+        if (response.status === 503) {
+          throw new Error("The AI service is busy. Please try again.");
+        }
+
+        throw new Error(data.error?.message || "AI request failed.");
+      }
+
+      const out = data.candidates?.[0]?.content?.parts
+        ?.map(p => p.text || "")
+        .join("")
+        .trim();
+
+      if (!out) {
+        throw new Error("No result. Try again.");
+      }
+
+      return out;
+
+    } catch (error) {
+      if (error.message === "The AI service is busy. Please try again.") {
+        throw error;
+      }
+
+      if (attempt === maxAttempts) {
+        throw error;
+      }
+
+      if (!(error instanceof TypeError)) {
+        throw error;
+      }
+
+      await new Promise(resolve => setTimeout(resolve, 1000));
+    }
+  }
+}
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Use POST." });
