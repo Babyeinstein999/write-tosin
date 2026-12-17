@@ -21,27 +21,67 @@ const STRENGTH = {
 const MODEL_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
 
 async function askModel(prompt, temperature) {
-  const response = await fetch(MODEL_URL, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "x-goog-api-key": process.env.GEMINI_API_KEY
-    },
-    body: JSON.stringify({
-      contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: { temperature }
-    })
-  });
-  const data = await response.json();
-  if (!response.ok) {
-    console.log(data);
-    throw new Error(data.error?.message || "AI request failed.");
-  }
-  const out = data.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("").trim();
-  if (!out) throw new Error("No result. Try again.");
-  return out;
-}
+  const maxAttempts = 2;
 
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      const response = await fetch(MODEL_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": process.env.GEMINI_API_KEY
+        },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { temperature }
+        })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        if (response.status === 503 && attempt < maxAttempts) {
+          await new Promise(resolve => setTimeout(resolve, 1000));
+          continue;
+        }
+
+        console.log(data);
+
+        if (response.status === 503) {
+          throw new Error("The AI service is busy. Please try again.");
+        }
+
+        throw new Error(data.error?.message || "AI request failed.");
+      }
+
+      const out = data.candidates?.[0]?.content?.parts
+        ?.map(p => p.text || "")
+        .join("")
+        .trim();
+
+      if (!out) {
+        throw new Error("No result. Try again.");
+      }
+
+      return out;
+
+    } catch (error) {
+      if (error.message === "The AI service is busy. Please try again.") {
+        throw error;
+      }
+
+      if (attempt === maxAttempts) {
+        throw error;
+      }
+
+      if (!(error instanceof TypeError)) {
+        throw error;
+      }
+
+      await new Promise(resolve => setTimeout(resolve, 1000));
+    }
+  }
+}
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Use POST." });
