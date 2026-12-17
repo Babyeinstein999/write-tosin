@@ -1,161 +1,211 @@
 const $ = id => document.getElementById(id);
 const ADMIN_EMAILS = ["tosinaoloko@gmail.com"];
+const FREE_LIMIT = 3;
+const MAX = 5000;
+const SAMPLE = "It is important to note that our team is committed to leveraging innovative solutions in order to enhance the overall customer experience.";
+
+const TONES = [
+  ["Student", "Clear and authentic, like strong coursework"],
+  ["Standard", "Balanced, natural everyday writing"],
+  ["Professional", "Polished and direct, for work"],
+  ["Academic", "Formal and measured, never padded"],
+  ["Blog", "Warm and conversational"],
+  ["Casual", "Relaxed, like a message to a friend"],
+  ["Creative", "Vivid and expressive"],
+  ["Scientific", "Exact and objective"],
+  ["Technical", "Precise and practical"]
+];
+const STRENGTHS = [
+  ["Light", "Light polish", "Fixes grammar, punctuation and awkward phrasing. Keeps your structure."],
+  ["Medium", "Medium edit", "Improves clarity, flow and readability. Keeps your meaning and order."],
+  ["Strong", "Strong rewrite", "Rebuilds sentences and paragraphs. Keeps your facts, meaning and intent."]
+];
+
 function isAdmin() {
   return typeof user !== "undefined" && user && user.email && ADMIN_EMAILS.includes(user.email.toLowerCase());
 }
-const FREE_LIMIT = 3;
+function usedCount() { try { return parseInt(localStorage.getItem("wt_used") || "0", 10) || 0; } catch { return 0; } }
+function addUse() { try { localStorage.setItem("wt_used", String(usedCount() + 1)); } catch {} }
+const words = t => (t.trim().match(/\S+/g) || []).length;
+const val = name => document.querySelector(`input[name="${name}"]:checked`).value;
 
-function usedCount() {
-  try { return parseInt(localStorage.getItem("wt_used") || "0", 10) || 0; } catch { return 0; }
+function buildChoices(el, name, list, checked) {
+  list.forEach(item => {
+    const [value, label, desc] = item.length === 3 ? item : [item[0], item[0], item[1]];
+    const wrap = document.createElement("label");
+    wrap.className = "ch";
+    const input = document.createElement("input");
+    input.type = "radio"; input.name = name; input.value = value;
+    if (value === checked) input.checked = true;
+    const box = document.createElement("span");
+    const b = document.createElement("b"); b.textContent = label;
+    const s = document.createElement("small"); s.textContent = desc;
+    box.append(b, s);
+    wrap.append(input, box);
+    el.append(wrap);
+  });
 }
-function addUse() {
-  try { localStorage.setItem("wt_used", String(usedCount() + 1)); } catch {}
+buildChoices($("tones"), "style", TONES, "Student");
+buildChoices($("strs"), "strength", STRENGTHS, "Medium");
+
+function setStatus(text, isError) {
+  $("status").textContent = text || "";
+  $("status").className = isError ? "err" : "";
 }
+
 function updateLeft() {
   const left = Math.max(0, FREE_LIMIT - usedCount());
-if (isAdmin()) { $("freeLeft").textContent = "Admin: unlimited rewrites"; $("outWrap").classList.remove("locked"); return; }
-$("freeLeft").textContent = left > 0 ? left + " free " + (left === 1 ? "rewrite" : "rewrites") + " left" : "Free rewrites used";}
-
-function lockOutput() {
-  $("outputText").value = "A clearer version of your text would appear here, with the same meaning and a natural tone. Choose a plan to keep humanizing your writing and see the full result.";
-  $("outWrap").classList.add("locked");
+  if (isAdmin()) { $("freeLeft").textContent = "Admin: unlimited rewrites"; $("outWrap").classList.remove("locked"); return; }
+  $("freeLeft").textContent = left > 0 ? left + " free " + (left === 1 ? "rewrite" : "rewrites") + " left" : "Free rewrites used";
 }
 
-function openPlans() { $("planDialog").showModal(); }
+function updateCount() {
+  const t = $("inputText").value;
+  $("count").textContent = words(t) + " words · " + t.length + " / " + MAX;
+}
+function updateOutCount() {
+  const t = $("outputText").value;
+  $("outCount").textContent = t ? words(t) + " words" : "";
+}
+$("outputText").addEventListener("input", updateOutCount);
 
+function lockOutput() {
+  $("outputText").value = "A clearer version of your text would appear here, with the same meaning and your chosen tone. Choose a plan to keep going.";
+  $("outWrap").classList.add("locked");
+}
+function openPlans() { $("planDialog").showModal(); }
 function setPeriod(p) {
   document.querySelectorAll(".price").forEach(el => { el.textContent = "$" + el.dataset[p]; });
   document.querySelectorAll(".seg button").forEach(b => b.classList.toggle("on", b.dataset.period === p));
   $("billNote").textContent = p === "yearly" ? "Billed yearly" : "Billed monthly";
 }
-
 function choosePlan() {
-  if (typeof user !== "undefined" && !user) {
-    $("planDialog").close();
-    $("authBtn").click();
-    return;
-  }
+  if (typeof user !== "undefined" && !user) { $("planDialog").close(); $("authBtn").click(); return; }
   $("planMsg").textContent = "Paid plans aren't open yet. Thanks for your interest!";
-}
-
-function updateCount() {
-  $("count").textContent = `${$("inputText").value.length} / 5000`;
 }
 
 async function pasteText() {
   try {
-    $("inputText").value = (await navigator.clipboard.readText()).slice(0, 5000);
-    updateCount();
+    $("inputText").value = (await navigator.clipboard.readText()).slice(0, MAX);
+    updateCount(); setStatus("");
   } catch {
     $("inputText").focus();
-    $("inputText").placeholder = "Press Ctrl + V to paste";
+    setStatus("Your browser blocked clipboard access. Press Ctrl + V (or paste from the menu) inside the box.", true);
   }
 }
+function trySample() { $("inputText").value = SAMPLE; updateCount(); setStatus(""); }
+function clearAll() {
+  $("inputText").value = ""; $("outputText").value = "";
+  $("origOut").textContent = "Your original text will appear here after you rewrite it.";
+  $("origOut").classList.add("empty"); $("origCount").textContent = "";
+  $("outWrap").classList.remove("locked");
+  updateCount(); updateOutCount(); setStatus("");
+}
 
-function trySample() {
-  $("inputText").value = "It is important to note that our team is committed to leveraging innovative solutions in order to enhance the overall customer experience.";
-  updateCount();
+function friendly(message) {
+  const m = (message || "").toLowerCase();
+  if (m.includes("quota") || m.includes("rate") || m.includes("exhausted") || m.includes("429")) return "The AI service is busy right now. Wait a minute and try again.";
+  if (m.includes("1 to 5000")) return "Your text must be between 1 and 5,000 characters.";
+  return message || "Something went wrong. Please try again.";
 }
 
 async function humanizeText() {
   const text = $("inputText").value.trim();
-  const output = $("outputText");
-  if (!text) { output.value = "Paste some text first."; return; }
+  if (!text) { setStatus("Paste or type some text first.", true); $("inputText").focus(); return; }
+  if (text.length > MAX) { setStatus("Your text is over " + MAX + " characters. Please shorten it.", true); return; }
+  if (!isAdmin() && usedCount() >= FREE_LIMIT) { lockOutput(); openPlans(); return; }
 
-  if (!isAdmin() && usedCount() >= FREE_LIMIT) {
-    lockOutput();
-    openPlans();
-    return;
-  }
+  const go = $("go");
+  go.disabled = true; go.setAttribute("aria-busy", "true");
+  go.innerHTML = '<span class="spin" aria-hidden="true"></span>Humanizing...';
+  setStatus("Working on your rewrite. This usually takes a few seconds.");
+  $("outWrap").classList.remove("locked");
 
-  $("go").disabled = true;
-  output.value = "Humanizing your text...";
   try {
     const response = await fetch("/api/humanize", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text, style: $("style").value, strength: $("strength").value })
+      body: JSON.stringify({ text, style: val("style"), strength: val("strength") })
     });
-    const data = await response.json();
-    output.value = data.result || data.error;
-    if (data.result) { addUse(); updateLeft(); saveHistory(text, data.result); }
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.result) {
+      setStatus(friendly(data.error), true);
+    } else {
+      $("origOut").textContent = text; $("origOut").classList.remove("empty");
+      $("origCount").textContent = words(text) + " words";
+      $("outputText").value = data.result; updateOutCount();
+      addUse(); updateLeft(); saveHistory(text, data.result);
+      setStatus("Done. Review the result against your original before you use it.");
+      $("result").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    }
   } catch {
-    output.value = "Couldn't reach the server. Try again.";
+    setStatus("Couldn't reach the server. Check your connection and try again.", true);
   }
-  $("go").disabled = false;
+  go.disabled = false; go.removeAttribute("aria-busy"); go.textContent = "Humanize text";
 }
 
-async function copyText() {
-  try {
-    await navigator.clipboard.writeText($("outputText").value);
-    $("copy").textContent = "Copied";
-  } catch {
-    $("outputText").select();
-    $("copy").textContent = "Press Ctrl + C";
-  }
-  setTimeout(() => $("copy").textContent = "Copy result", 2000);
+async function copyText(text, btn) {
+  const t = typeof text === "string" ? text : $("outputText").value;
+  const b = btn || $("copy");
+  const label = b.textContent;
+  try { await navigator.clipboard.writeText(t); b.textContent = "Copied"; }
+  catch { b.textContent = "Press Ctrl + C"; if (!btn) $("outputText").select(); }
+  setTimeout(() => { b.textContent = label; }, 2000);
 }
 
-updateLeft();
+/* history */
+let historyRows = [];
 async function saveHistory(original, rewritten) {
   if (typeof user === "undefined" || !user) return;
-  await db.from("rewrites").insert({
-    original, rewritten,
-    tone: $("style").value,
-    strength: $("strength").value
-  });
+  await db.from("rewrites").insert({ original, rewritten, tone: val("style"), strength: val("strength") });
 }
-
 async function openHistory() {
-  const list = $("histList");
-  list.textContent = "Loading...";
+  $("histList").textContent = "Loading...";
+  $("histSearch").value = "";
   $("histDialog").showModal();
-
-  const { data, error } = await db
-    .from("rewrites")
+  const { data, error } = await db.from("rewrites")
     .select("id, original, rewritten, tone, strength, created_at")
-    .order("created_at", { ascending: false })
-    .limit(30);
-
-  if (error) { list.textContent = "Couldn't load your history."; return; }
-  if (!data.length) { list.textContent = "No saved rewrites yet. Humanize some text and it will appear here."; return; }
-
+    .order("created_at", { ascending: false }).limit(100);
+  if (error) { $("histList").textContent = "Couldn't load your history. Please try again."; return; }
+  historyRows = data;
+  renderHistory();
+}
+function renderHistory() {
+  const list = $("histList");
+  const q = $("histSearch").value.trim().toLowerCase();
+  const rows = historyRows.filter(r => !q || r.original.toLowerCase().includes(q) || r.rewritten.toLowerCase().includes(q));
   list.textContent = "";
-  data.forEach(row => {
-    const item = document.createElement("div");
-    item.className = "hist-item";
-
-    const meta = document.createElement("p");
-    meta.className = "hist-meta";
+  if (!historyRows.length) { list.textContent = "No saved rewrites yet. Humanize some text and it will appear here."; return; }
+  if (!rows.length) { list.textContent = "No rewrites match your search."; return; }
+  rows.forEach(row => {
+    const item = document.createElement("div"); item.className = "hist-item";
+    const meta = document.createElement("p"); meta.className = "hist-meta";
     meta.textContent = new Date(row.created_at).toLocaleString() + " · " + (row.tone || "") + " · " + (row.strength || "");
-
-    const snippet = document.createElement("p");
-    snippet.textContent = row.original.length > 140 ? row.original.slice(0, 140) + "…" : row.original;
-
-    const open = document.createElement("button");
-    open.type = "button";
-    open.textContent = "Open";
+    const snip = document.createElement("p");
+    snip.textContent = row.original.length > 140 ? row.original.slice(0, 140) + "…" : row.original;
+    const actions = document.createElement("div"); actions.className = "hist-actions";
+    const open = document.createElement("button"); open.type = "button"; open.textContent = "Open";
     open.onclick = () => {
-      $("inputText").value = row.original;
-      $("outputText").value = row.rewritten;
+      $("inputText").value = row.original; updateCount();
+      $("origOut").textContent = row.original; $("origOut").classList.remove("empty");
+      $("origCount").textContent = words(row.original) + " words";
+      $("outputText").value = row.rewritten; updateOutCount();
       $("outWrap").classList.remove("locked");
-      updateCount();
-      $("histDialog").close();
-      $("tool").scrollIntoView({ behavior: "smooth" });
+      const t = document.querySelector(`input[name="style"][value="${row.tone}"]`); if (t) t.checked = true;
+      const s = document.querySelector(`input[name="strength"][value="${row.strength}"]`); if (s) s.checked = true;
+      $("histDialog").close(); $("result").scrollIntoView({ block: "start" });
     };
-
-    const del = document.createElement("button");
-    del.type = "button";
-    del.textContent = "Delete";
+    const copy = document.createElement("button"); copy.type = "button"; copy.textContent = "Copy result";
+    copy.onclick = () => copyText(row.rewritten, copy);
+    const del = document.createElement("button"); del.type = "button"; del.textContent = "Delete";
     del.onclick = async () => {
-      const { error: delError } = await db.from("rewrites").delete().eq("id", row.id);
-      if (!delError) item.remove();
+      if (!confirm("Delete this rewrite from your history?")) return;
+      const { error } = await db.from("rewrites").delete().eq("id", row.id);
+      if (!error) { historyRows = historyRows.filter(r => r.id !== row.id); renderHistory(); }
     };
-
-    const actions = document.createElement("div");
-    actions.className = "hist-actions";
-    actions.append(open, del);
-    item.append(meta, snippet, actions);
-    list.append(item);
+    actions.append(open, copy, del);
+    item.append(meta, snip, actions); list.append(item);
   });
 }
+
+updateLeft(); updateCount();

@@ -1,158 +1,96 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>WriteTosin App | Humanize your writing</title>
-  <meta name="description" content="WriteTosin rewrites stiff or AI-generated drafts so they read clearly and naturally, with your meaning unchanged.">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Source+Serif+4:ital,wght@0,700;0,800;1,600&display=swap">
-  <link rel="stylesheet" href="style.css?v=9">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Writing workspace | WriteTosin</title>
+<meta name="description" content="Paste a draft, choose a tone and editing strength, and get a clearer rewrite with WriteTosin.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Source+Serif+4:wght@700;800&display=swap">
+<link rel="stylesheet" href="app.css?v=1">
 </head>
 <body>
-  <header>
-    <a href="/" class="brand"><strong>Write<em>Tosin</em></strong></a>
-    <nav>
-      <a href="/">Home</a>
-      <a href="/blog.html">Guides</a>
-      <button type="button" id="histBtn" hidden onclick="openHistory()">History</button>
-      <span id="userBadge" hidden><span id="avatar"></span><span id="userName"></span></span>
-      <button type="button" id="authBtn">Sign up</button>
-    </nav>
-  </header>
-  <main>
-    <h1 class="app-h1">
-Rewrite with clarity.
-</h1>
+<a class="skip" href="#workspace">Skip to workspace</a>
+<header class="top"><div class="in">
+<a class="brand" href="/">Write<em>Tosin</em></a>
+<nav aria-label="Main"><a href="/">Home</a><a href="/blog.html">Guides</a>
+<button type="button" id="histBtn" hidden onclick="openHistory()">History</button>
+<span id="userBadge" hidden><span id="avatar"></span><span id="userName"></span></span>
+<button type="button" id="authBtn">Sign up</button></nav>
+</div></header>
 
-    <p id="tool">
-Improve readability, adjust tone and keep your meaning intact. Choose how much editing you want and generate a clearer version in seconds.
-</p>
-    <section class="editor">
-      <div class="bar">
-        <button type="button" onclick="pasteText()">Paste</button>
-        <button type="button" onclick="trySample()">Try a sample</button>
-      </div>
-      <h3 class="editor-title">Original Draft</h3>
+<main id="workspace">
+<div class="head"><h1>Writing workspace</h1><p>Paste your draft, choose how it should sound and how much to change, then review the result against your original.</p></div>
 
-<p class="editor-subtitle">
-Paste or write the text you want to improve.
-</p>
+<section class="panel" aria-labelledby="l1">
+<h2 class="lab" id="l1"><span class="n">1</span>Your draft</h2>
+<textarea id="inputText" maxlength="5000" aria-label="Your draft" placeholder="Type or paste your draft here" oninput="updateCount()"></textarea>
+<div class="row"><button type="button" onclick="pasteText()">Paste</button><button type="button" onclick="trySample()">Try a sample</button><button type="button" onclick="clearAll()">Clear</button><span class="sp" id="count">0 words · 0 / 5000</span></div>
+</section>
 
-      <textarea id="inputText" maxlength="5000" aria-label="Your draft" placeholder="Type or paste your draft" oninput="updateCount()"></textarea>
-      <div class="bar">
-        <div class="setting-group">
-<label for="style">Writing Tone</label>
+<section class="panel" aria-labelledby="l2">
+<h2 class="lab" id="l2"><span class="n">2</span>Tone</h2>
+<div class="choices" id="tones" role="radiogroup" aria-labelledby="l2"></div>
+</section>
 
-<select id="style" aria-label="Tone">
-          <option>Student</option><option>Standard</option><option>Professional</option><option>Academic</option>
-          <option>Blog</option><option>Casual</option><option>Creative</option>
-          <option>Scientific</option><option>Technical</option>
-        </select>
-          <p class="setting-help">
-Choose the writing voice that best matches your goal.
-</p>
+<section class="panel" aria-labelledby="l3">
+<h2 class="lab" id="l3"><span class="n">3</span>Editing strength</h2>
+<div class="choices strs" id="strs" role="radiogroup" aria-labelledby="l3"></div>
+</section>
 
+<div class="go">
+<button type="button" id="go" class="main lg" onclick="humanizeText()">Humanize text</button>
+<span id="freeLeft"></span>
+<p id="status" role="status" aria-live="polite"></p>
 </div>
-        <div class="setting-group">
 
-<label for="strength">Editing Strength</label>
-
-<select id="strength" aria-label="Strength">
-<option>Light</option>
-<option selected>Medium</option>
-<option>Strong</option>
-</select>
-
-<p class="setting-help">
-Select how much the original writing should be changed.
-</p>
-
+<section class="panel" id="result" aria-labelledby="l4">
+<h2 class="lab" id="l4">Result</h2>
+<div class="cmp">
+<div><h3>Original</h3><div class="orig empty" id="origOut">Your original text will appear here after you rewrite it.</div><p class="note" id="origCount"></p></div>
+<div class="new"><h3>Rewritten (you can edit it)</h3>
+<div class="outwrap" id="outWrap"><textarea id="outputText" aria-label="Rewritten text" placeholder="Your rewrite will appear here"></textarea>
+<div class="overlay"><p class="pill">You've used your 3 free rewrites</p><button type="button" class="main" onclick="openPlans()">Unlock more rewrites</button></div></div>
+<div class="row"><button type="button" id="copy" onclick="copyText()">Copy result</button><span class="sp" id="outCount"></span></div></div>
 </div>
-        <div class="strength-info">
+<p class="note">AI can make mistakes. Check facts, numbers and names against your original before you use the result.</p>
+</section>
+</main>
 
-<p>
-<strong>Light Polish</strong><br>
-Fix grammar, punctuation and awkward wording while keeping the original structure.
-</p>
+<footer><nav aria-label="Footer"><a href="/">Home</a><a href="/blog.html">Guides</a><a href="/faq.html">FAQ</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/contact.html">Contact</a></nav><p>© 2026 WriteTosin</p></footer>
 
-<p>
-<strong>Medium Edit</strong><br>
-Improve clarity, sentence flow and readability while preserving meaning.
-</p>
+<dialog id="authDialog">
+<button type="button" class="x" id="authClose" aria-label="Close">×</button>
+<h2 id="authTitle">Sign up</h2><p class="auth-sub">Create your account in minutes. No credit card required.</p>
+<form id="authForm">
+<div class="row2" id="nameRow"><label>First name<input id="firstName" autocomplete="given-name"></label><label>Last name<input id="lastName" autocomplete="family-name"></label></div>
+<label>Email<input id="email" type="email" required autocomplete="email"></label>
+<label>Password<input id="password" type="password" required minlength="8" autocomplete="new-password"></label>
+<p id="authMsg" role="status"></p>
+<button type="submit" id="authSubmit" class="main">Create an account</button>
+</form>
+<p class="auth-foot"><span id="authSwitchText">Already have an account? </span><button type="button" id="authSwitch">Sign in</button></p>
+</dialog>
 
-<p>
-<strong>Strong Rewrite</strong><br>
-Rebuild sentences more extensively while keeping the same facts and intent.
-</p>
+<dialog id="histDialog">
+<button type="button" class="x" aria-label="Close" onclick="document.getElementById('histDialog').close()">×</button>
+<h2>Your history</h2><p class="auth-sub">Your most recent rewrites, saved to your account.</p>
+<label style="margin-bottom:10px">Search<input id="histSearch" type="search" placeholder="Search your text" oninput="renderHistory()"></label>
+<div id="histList"></div>
+</dialog>
 
+<dialog id="planDialog">
+<button type="button" class="x" aria-label="Close" onclick="document.getElementById('planDialog').close()">×</button>
+<h2>Keep humanizing</h2><p class="auth-sub">You've used your 3 free rewrites. Pick a plan to continue.</p>
+<div class="seg"><button type="button" data-period="monthly" class="on" onclick="setPeriod('monthly')">Monthly</button><button type="button" data-period="yearly" onclick="setPeriod('yearly')">Yearly</button></div>
+<div class="plans">
+<article class="plan"><h3>Starter</h3><p><span class="price" data-monthly="6" data-yearly="5">$6</span> /mo</p><p><b>10,000 words / month</b></p><ul><li>All tones</li><li>Up to 5,000 characters</li><li>Email support</li></ul><button type="button" onclick="choosePlan()">Choose Starter</button></article>
+<article class="plan pop"><span class="badge">Most popular</span><h3>Plus</h3><p><span class="price" data-monthly="12" data-yearly="10">$12</span> /mo</p><p><b>25,000 words / month</b></p><ul><li>All tones</li><li>Up to 5,000 characters</li><li>Faster results</li></ul><button type="button" class="main" onclick="choosePlan()">Choose Plus</button></article>
+<article class="plan"><h3>Pro</h3><p><span class="price" data-monthly="24" data-yearly="19">$24</span> /mo</p><p><b>60,000 words / month</b></p><ul><li>All tones</li><li>Up to 5,000 characters</li><li>Priority support</li></ul><button type="button" onclick="choosePlan()">Choose Pro</button></article>
 </div>
-        <span id="count">0 / 5000</span>
-        <button type="button" id="go" class="main" onclick="humanizeText()">Humanize text</button>
-      </div>
-    </section>
+<p id="billNote" class="auth-sub" style="margin-top:16px">Billed monthly</p><p id="planMsg" role="status"></p>
+</dialog>
 
-    <section class="editor">
-      <div class="outwrap" id="outWrap">
-        <h3 class="editor-title">Rewritten Version</h3>
-
-<p class="editor-subtitle">
-Your improved writing will appear here.
-</p>
-        <textarea id="outputText" readonly aria-label="Result" placeholder="Your rewrite appears here"></textarea>
-        <div class="overlay">
-          <p class="pill">You've used your 3 free rewrites</p>
-          <button type="button" class="main" onclick="openPlans()">Unlock more rewrites</button>
-        </div>
-      </div>
-      <div class="bar"><button type="button" id="copy" onclick="copyText()">Copy result</button><span id="freeLeft"></span></div>
-    </section>
-  </main>
-
-  <footer class="site-foot"><nav><a href="/">Home</a><a href="/blog.html">Guides</a><a href="/faq.html">FAQ</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/contact.html">Contact</a></nav><p>© 2026 WriteTosin</p></footer>
-
-  <dialog id="authDialog">
-    <button type="button" id="authClose" aria-label="Close">×</button>
-    <h2 id="authTitle">Sign up</h2>
-    <p class="auth-sub">Create your account in minutes. No credit card required.</p>
-    <form id="authForm">
-      <div class="row" id="nameRow">
-        <label>First name<input id="firstName" autocomplete="given-name"></label>
-        <label>Last name<input id="lastName" autocomplete="family-name"></label>
-      </div>
-      <label>Email<input id="email" type="email" required autocomplete="email"></label>
-      <label>Password<input id="password" type="password" required minlength="8" autocomplete="new-password"></label>
-      <p id="authMsg" role="status"></p>
-      <button type="submit" id="authSubmit" class="main">Create an account</button>
-    </form>
-    <p class="auth-foot"><span id="authSwitchText">Already have an account? </span><button type="button" id="authSwitch">Sign in</button></p>
-  </dialog>
-
-  <dialog id="histDialog">
-    <button type="button" id="histClose" aria-label="Close" onclick="document.getElementById('histDialog').close()">×</button>
-    <h2>Your history</h2>
-    <p class="auth-sub">Your 30 most recent rewrites, saved to your account.</p>
-    <div id="histList"></div>
-  </dialog>
-
-  <dialog id="planDialog">
-    <button type="button" id="planClose" aria-label="Close" onclick="document.getElementById('planDialog').close()">×</button>
-    <h2>Keep humanizing</h2>
-    <p class="auth-sub">You've used your 3 free rewrites. Pick a plan to continue.</p>
-    <div class="seg">
-      <button type="button" data-period="monthly" class="on" onclick="setPeriod('monthly')">Monthly</button>
-      <button type="button" data-period="yearly" onclick="setPeriod('yearly')">Yearly</button>
-    </div>
-    <div class="plans">
-      <article class="plan"><h3>Starter</h3><p class="amount"><span class="price" data-monthly="6" data-yearly="5">$6</span> /mo</p><p class="words">10,000 words / month</p><ul><li>All tones</li><li>Texts up to 5,000 characters</li><li>Email support</li></ul><button type="button" onclick="choosePlan()">Choose Starter</button></article>
-      <article class="plan popular"><span class="badge">Most popular</span><h3>Plus</h3><p class="amount"><span class="price" data-monthly="12" data-yearly="10">$12</span> /mo</p><p class="words">25,000 words / month</p><ul><li>All tones</li><li>Texts up to 5,000 characters</li><li>Faster results</li></ul><button type="button" class="main" onclick="choosePlan()">Choose Plus</button></article>
-      <article class="plan"><h3>Pro</h3><p class="amount"><span class="price" data-monthly="24" data-yearly="19">$24</span> /mo</p><p class="words">60,000 words / month</p><ul><li>All tones</li><li>Texts up to 5,000 characters</li><li>Priority support</li></ul><button type="button" onclick="choosePlan()">Choose Pro</button></article>
-    </div>
-    <p id="billNote" class="auth-sub">Billed monthly</p>
-    <p id="planMsg" role="status"></p>
-  </dialog>
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.js"></script>
-  <script src="auth.js"></script>
-  <script src="script.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.js"></script>
+<script src="auth.js"></script>
+<script src="script.js"></script>
 </body>
 </html>
