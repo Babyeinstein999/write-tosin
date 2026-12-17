@@ -15,7 +15,7 @@ const TONES = {
 const STRENGTH = {
   Light: "light polish: fix awkward or repetitive wording and keep the original sentences and structure as much as possible",
   Medium: "moderate edit: reword sentences for clarity and flow while keeping the original structure and order of ideas",
-  Strong: "full rewrite: rebuild sentences and paragraphs for clarity and natural flow, keeping only the meaning, facts and order of ideas"
+  Strong: "substantial rewrite: express the original ideas in a fresh, natural voice. Reconstruct sentences and paragraphs where useful, vary sentence structure and rhythm, and improve clarity and flow. You may reorganize ideas when doing so improves readability or coherence. Preserve every fact, claim, nuance, and the intended meaning. Do not invent information, add unnecessary detail, or force an informal tone."
 };
 
 const MODEL_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
