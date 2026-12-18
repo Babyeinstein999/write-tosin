@@ -268,3 +268,15 @@ main:not(.doc) > h1 { text-align:center; font-size:clamp(42px,9vw,84px); line-he
 .editor{
   box-shadow:var(--shadow-sm);
 }
+@media (prefers-color-scheme: dark) {
+  :root { color-scheme: dark; }
+  body { background:#081033; color:#b6c1e0; }
+  header, header nav a, .brand { color:#eef2ff; }
+  header em { color:#9db8ff; }
+  h1, .doc h1, .doc h2, summary, .card h2 a { color:#eef2ff; }
+  .doc p, .doc li { color:#b6c1e0; }
+  .doc a { color:#9db8ff; }
+  details, .card { background:#0e1a4a; border-color:#243572; }
+  .site-foot { border-color:#243572; }
+  .site-foot a { color:#eef2ff; }
+}
