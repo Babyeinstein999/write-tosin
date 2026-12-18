@@ -74,3 +74,4 @@ footer{max-width:1040px;margin:32px auto 0;padding:24px 20px;border-top:1px soli
 footer nav{display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:center;margin-bottom:8px}footer a{color:var(--ink)}
 @media (max-width:720px){.cmp{grid-template-columns:1fr}.top nav>a{display:none}.choices{grid-template-columns:1fr 1fr}.panel{padding:16px;border-radius:18px}#userName{display:none}.go button.lg{width:100%}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}.spin{animation-duration:2s}}
+#outputText, .orig { min-height: 280px; }
