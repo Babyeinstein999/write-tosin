@@ -13,141 +13,73 @@ const TONES = {
 };
 
 const STRENGTH = {
-  Light: "light polish: fix awkward or repetitive wording and keep the original sentences and structure as much as possible",
-  Medium: "moderate edit: reword sentences for clarity and flow while keeping the original structure and order of ideas",
-  Strong: "substantial rewrite: express the original ideas in a fresh, natural voice. Reconstruct sentences and paragraphs where useful, vary sentence structure and rhythm, and improve clarity and flow. You may reorganize ideas when doing so improves readability or coherence. Preserve every fact, claim, nuance, and the intended meaning. Do not invent information, add unnecessary detail, or force an informal tone."
+  Light: { temp: 0.5, rule: "light polish: fix grammar, punctuation and awkward or repetitive wording. Keep the original sentences and structure as much as possible" },
+  Medium: { temp: 0.7, rule: "moderate edit: reword sentences for clarity and flow while keeping the original structure and order of ideas" },
+  Strong: { temp: 0.9, rule: "full rewrite: rebuild sentences and paragraphs for clarity and natural flow, keeping the meaning, facts and order of ideas" }
 };
 
 const MODEL_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
 
 async function askModel(prompt, temperature) {
-  const maxAttempts = 2;
-
-  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-    try {
-      const response = await fetch(MODEL_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": process.env.GEMINI_API_KEY
-        },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { temperature }
-        })
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        if (response.status === 503 && attempt < maxAttempts) {
-          await new Promise(resolve => setTimeout(resolve, 1000));
-          continue;
-        }
-
-        console.log(data);
-
-        if (response.status === 503) {
-          throw new Error("The AI service is busy. Please try again.");
-        }
-
-        throw new Error(data.error?.message || "AI request failed.");
-      }
-
-      const out = data.candidates?.[0]?.content?.parts
-        ?.map(p => p.text || "")
-        .join("")
-        .trim();
-
-      if (!out) {
-        throw new Error("No result. Try again.");
-      }
-
-      return out;
-
-    } catch (error) {
-      if (error.message === "The AI service is busy. Please try again.") {
-        throw error;
-      }
-
-      if (attempt === maxAttempts) {
-        throw error;
-      }
-
-      if (!(error instanceof TypeError)) {
-        throw error;
-      }
-
-      await new Promise(resolve => setTimeout(resolve, 1000));
-    }
+  const response = await fetch(MODEL_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
+    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature } })
+  });
+  const data = await response.json();
+  if (!response.ok) {
+    console.log(data);
+    throw new Error(data.error?.message || "AI request failed.");
   }
+  const out = data.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("").trim();
+  if (!out) throw new Error("No result. Try again.");
+  return out;
 }
+
+function numbersIn(s) {
+  return [...new Set((s.match(/\d[\d,.]*\d|\d/g) || []).map(n => n.replace(/[,.]+$/, "")))];
+}
+function missingNumbers(original, result) {
+  const flat = result.replace(/,/g, "");
+  return numbersIn(original).filter(n => !result.includes(n) && !flat.includes(n.replace(/,/g, "")));
+}
+
 export default async function handler(req, res) {
-  if (req.method !== "POST") {
-    return res.status(405).json({ error: "Use POST." });
-  }
+  if (req.method !== "POST") return res.status(405).json({ error: "Use POST." });
 
   const { text, style, strength } = req.body || {};
-  if (!text || text.length > 5000) {
+  if (typeof text !== "string" || !text.trim() || text.length > 5000) {
     return res.status(400).json({ error: "Enter 1 to 5000 characters." });
   }
 
   const tone = TONES[style] || TONES.Standard;
-const level = STRENGTH[strength] || STRENGTH.Medium;
+  const level = STRENGTH[strength] || STRENGTH.Medium;
 
-  const rewritePrompt =`You are an expert human editor. Rewrite the draft below so it reads like a skilled person wrote it. Tone: ${tone}. Editing strength: ${level}.
+  const rewritePrompt = `You are an expert human editor. Rewrite the draft below so it reads clearly and naturally. Tone: ${tone}. Editing strength: ${level.rule}.
 
 Rules:
-- Preserve all facts, names, numbers, and the original meaning.
-- Do not invent information, quotes, sources, or examples.
-- Remove clichés, filler, and predictable stock phrases.
-- Express ideas in a fresh and natural way rather than simply replacing words with synonyms.
-- Vary sentence length and rhythm.
-- Avoid repetitive sentence openings and repetitive structures.
-- Use clear, specific language instead of vague or abstract wording.
-- Let the writing flow naturally between ideas.
-- Improve clarity, readability, and engagement.
-- Keep the writing appropriate to the selected tone.
-- Do not sound robotic, formulaic, overly polished, or generated from a template.
-- If a paragraph would be clearer with a slightly different structure, you may reorganize it while preserving meaning.
-- Write as a capable human writer, not as an AI assistant or proofreader.
-- Write naturally and originally, avoiding patterns commonly associated with AI-generated writing.
-- Prioritise authentic human expression, natural variation in language, and thoughtful sentence construction.
-- Avoid predictable wording, repetitive phrasing, and formulaic transitions.
-
-Return only the rewritten text.​‌
-
-
+- Keep every fact, name, number, date and the original meaning. Never invent facts, quotes, sources or examples.
+- Cut filler and stock phrases ("it is important to note", "in today's world", "in conclusion", "furthermore", "plays a crucial role").
+- Prefer specific, concrete words over vague ones. Vary sentence length and avoid starting many sentences the same way.
+- Keep the tone consistent with the one requested.
+- Return only the rewritten text, with no introduction or notes.
 
 Draft:
 ${text}`;
 
   try {
-    const firstPass = await askModel(rewritePrompt, 0.9);
-
+    const firstPass = await askModel(rewritePrompt, level.temp);
     let finalText = firstPass;
+
     try {
-      const reviewPrompt = `You are an experienced human editor.
+      const reviewPrompt = `You are a meticulous proofreader. Below are an ORIGINAL text and a REWRITE of it. Improve the REWRITE and return the corrected version.
 
-Your task is to make the rewrite feel naturally written by a real person.
-
-Keep all facts unchanged.
-
-Avoid predictable writing patterns.
-
-Vary the rhythm of sentences.
-
-Allow some sentences to be short and direct.
-
-Avoid making the writing sound overly polished or formulaic.
-
-Return only the revised text.
 Check and fix:
-1. Meaning: every fact, number, name and claim in the ORIGINAL must be in the REWRITE, unchanged. Restore anything dropped or altered. Remove anything the ORIGINAL doesn't support.
+1. Meaning: every fact, number, name, date and claim in the ORIGINAL must be in the REWRITE, unchanged. Restore anything dropped or altered. Remove anything the ORIGINAL does not support.
 2. Tone: it should stay ${tone}.
-3. Clarity: fix awkward, vague or repetitive phrasing, and any remaining filler or stock phrases.
+3. Clarity: fix awkward, vague or repetitive phrasing and any remaining filler.
 4. Correctness: fix grammar, spelling and punctuation.
-5. Don't make it longer than needed, and don't add new ideas.
+5. Do not make it longer than needed and do not add new ideas.
 
 Return only the final text, with no introduction, notes or labels.
 
@@ -156,12 +88,24 @@ ${text}
 
 REWRITE:
 ${firstPass}`;
-      finalText = await askModel(reviewPrompt, 0.7);
+      finalText = await askModel(reviewPrompt, 0.3);
     } catch (reviewError) {
       console.log("Review step failed, using first pass.", reviewError);
     }
 
-    return res.status(200).json({ result: finalText });
+    let missing = missingNumbers(text, finalText);
+    if (missing.length) {
+      try {
+        finalText = await askModel(`The REWRITE below is missing these numbers from the ORIGINAL: ${missing.join(", ")}. Return the REWRITE with those numbers restored exactly where they belong, changing nothing else. Return only the text.\n\nORIGINAL:\n${text}\n\nREWRITE:\n${finalText}`, 0.2);
+        missing = missingNumbers(text, finalText);
+      } catch (fixError) {
+        console.log("Number fix failed.", fixError);
+      }
+    }
+
+    const out = { result: finalText };
+    if (missing.length) out.warning = "Check these numbers against your original: " + missing.join(", ") + ".";
+    return res.status(200).json(out);
   } catch (error) {
     console.log(error);
     return res.status(500).json({ error: error.message || "Server error. Try again." });
