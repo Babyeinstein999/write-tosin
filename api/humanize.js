@@ -1,15 +1,15 @@
 export const config = { maxDuration: 30 };
 
 const TONES = {
-  Student: "natural university student writing: clear, intelligent and authentic, without sounding overly formal or padded",
-  Standard: "clear, natural and balanced, like a thoughtful person writing carefully",
-  Professional: "polished and direct, like a competent colleague writing to a client",
-  Academic: "formal and precise, with measured claims, but not stuffy or padded",
-  Blog: "warm, engaging and conversational, written to a reader",
-  Casual: "relaxed and friendly, like a message to a friend, with contractions",
-  Creative: "vivid and expressive, with fresh imagery and a distinct voice",
-  Scientific: "exact and objective, with careful wording and no exaggeration",
-  Technical: "precise and practical, with concrete terms and no fluff"
+  Student: "natural university student writing: clear, intelligent and authentic. Plain wording, first-person where it fits, no stiff or padded phrasing",
+  Standard: "clear, natural and balanced everyday writing. Neutral, readable and neither formal nor slangy",
+  Professional: "polished business writing: direct, confident and courteous. Short clear sentences, no slang, focus on outcomes and next steps",
+  Academic: "formal scholarly writing: precise, measured and impersonal. Hedge claims appropriately (for example 'suggests', 'indicates'), use discipline-appropriate vocabulary, and avoid contractions and colloquialisms",
+  Blog: "warm, engaging, conversational writing addressed to the reader as 'you'. Short paragraphs, a friendly voice, and a natural hook at the start",
+  Casual: "relaxed, friendly writing like a message to a friend. Use contractions and simple everyday words, short sentences, and a light informal tone",
+  Creative: "vivid, expressive writing with concrete sensory detail, fresh imagery and a distinct voice. Vary rhythm and use figurative language sparingly",
+  Scientific: "exact, objective writing in the third person. Precise terms, careful claims without exaggeration, passive voice where conventional, no opinion or emotion",
+  Technical: "precise, practical, instructional writing. Concrete terms, exact steps or specifications, short sentences and no marketing language"
 };
 
 const STRENGTH = {
@@ -44,12 +44,64 @@ function missingNumbers(original, result) {
   return numbersIn(original).filter(n => !result.includes(n) && !flat.includes(n.replace(/,/g, "")));
 }
 
+/* ---------- accounts and usage limits (enforced here, on the server) ---------- */
+const SB = (process.env.SUPABASE_URL || "").replace(/\/+$/, "");
+const FREE_LIMIT = parseInt(process.env.FREE_LIMIT || "3", 10) || 3;
+const ADMINS = (process.env.ADMIN_EMAILS || "").toLowerCase().split(",").map(s => s.trim()).filter(Boolean);
+
+async function getUser(token) {
+  const r = await fetch(SB + "/auth/v1/user", { headers: { apikey: process.env.SUPABASE_PUBLISHABLE_KEY, Authorization: "Bearer " + token } });
+  if (!r.ok) return null;
+  const u = await r.json();
+  return u && u.id ? u : null;
+}
+async function countUse(id) {
+  const r = await fetch(`${SB}/rest/v1/usage_log?select=id&user_id=eq.${encodeURIComponent(id)}&limit=1`, {
+    headers: { apikey: process.env.SUPABASE_SECRET_KEY, Prefer: "count=exact" }
+  });
+  if (!r.ok) throw new Error("usage check failed");
+  const n = parseInt((r.headers.get("content-range") || "").split("/")[1], 10);
+  if (Number.isNaN(n)) throw new Error("usage check failed");
+  return n;
+}
+async function logUse(id) {
+  const r = await fetch(SB + "/rest/v1/usage_log", {
+    method: "POST",
+    headers: { apikey: process.env.SUPABASE_SECRET_KEY, "Content-Type": "application/json", Prefer: "return=minimal" },
+    body: JSON.stringify({ user_id: id })
+  });
+  if (!r.ok) throw new Error("usage log failed");
+}
+
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Use POST." });
+  if (!SB || !process.env.SUPABASE_PUBLISHABLE_KEY || !process.env.SUPABASE_SECRET_KEY) {
+    console.log("Missing Supabase environment variables.");
+    return res.status(500).json({ error: "The server isn't set up correctly yet." });
+  }
 
-  const { text, style, strength } = req.body || {};
+  const token = (req.headers.authorization || "").replace(/^Bearer\s+/i, "");
+  if (!token) return res.status(401).json({ error: "Please sign in to rewrite text.", code: "AUTH" });
+
+  let user;
+  try { user = await getUser(token); } catch { return res.status(500).json({ error: "Couldn't check your account. Try again." }); }
+  if (!user) return res.status(401).json({ error: "Your session has expired. Please sign in again.", code: "AUTH" });
+
+  const admin = ADMINS.includes((user.email || "").toLowerCase());
+  let used = 0;
+  if (!admin) {
+    try { used = await countUse(user.id); } catch (e) { console.log(e); return res.status(500).json({ error: "Couldn't check your usage. Try again." }); }
+  }
+  const usage = () => ({ used, limit: admin ? null : FREE_LIMIT });
+
+  const { text, style, strength, usageOnly } = req.body || {};
+  if (usageOnly) return res.status(200).json({ usage: usage() });
+
   if (typeof text !== "string" || !text.trim() || text.length > 5000) {
     return res.status(400).json({ error: "Enter 1 to 5000 characters." });
+  }
+  if (!admin && used >= FREE_LIMIT) {
+    return res.status(403).json({ error: "You've used your free rewrites.", code: "LIMIT", usage: usage() });
   }
 
   const tone = TONES[style] || TONES.Standard;
@@ -62,7 +114,7 @@ Rules:
 - Cut filler and stock phrases ("it is important to note", "in today's world", "in conclusion", "furthermore", "plays a crucial role").
 - Prefer specific, concrete words over vague ones. Vary sentence length and avoid starting many sentences the same way.
 - Keep the tone consistent with the one requested.
-- Do not make claims stronger or weaker than the original. Keep hedges and degrees of certainty (for example, "plays a significant role in reducing" must not become "lowers").
+- Do not make claims stronger or weaker than the original. Keep hedges and degrees of certainty.
 - Do not add new transition words such as "ultimately", "notably" or "overall" unless the original had one.
 - Return only the rewritten text, with no introduction or notes.
 
@@ -77,7 +129,7 @@ ${text}`;
       const reviewPrompt = `You are a meticulous proofreader. Below are an ORIGINAL text and a REWRITE of it. Improve the REWRITE and return the corrected version.
 
 Check and fix:
-1. Meaning: every fact, number, name, date and claim in the ORIGINAL must be in the REWRITE, unchanged.  Keep the same level of certainty: do not turn cautious wording ("suggests", "may", "plays a role") into stronger claims. Restore anything dropped or altered. Remove anything the ORIGINAL does not support.
+1. Meaning: every fact, number, name, date and claim in the ORIGINAL must be in the REWRITE, unchanged. Keep the same level of certainty: do not turn cautious wording ("suggests", "may", "plays a role") into stronger claims. Restore anything dropped or altered. Remove anything the ORIGINAL does not support.
 2. Tone: it should stay ${tone}.
 3. Clarity: fix awkward, vague or repetitive phrasing and any remaining filler.
 4. Correctness: fix grammar, spelling and punctuation.
@@ -105,7 +157,11 @@ ${firstPass}`;
       }
     }
 
-    const out = { result: finalText };
+    if (!admin) {
+      try { await logUse(user.id); used += 1; } catch (e) { console.log("Could not record usage.", e); }
+    }
+
+    const out = { result: finalText, usage: usage() };
     if (missing.length) out.warning = "Check these numbers against your original: " + missing.join(", ") + ".";
     return res.status(200).json(out);
   } catch (error) {
