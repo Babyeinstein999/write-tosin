@@ -75,3 +75,12 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:center;margi
 @media (max-width:720px){.cmp{grid-template-columns:1fr}.top nav>a{display:none}.choices{grid-template-columns:1fr 1fr}.panel{padding:16px;border-radius:18px}#userName{display:none}.go button.lg{width:100%}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}.spin{animation-duration:2s}}
 #outputText, .orig { min-height: 280px; }
+.focus .top,.focus footer,.focus .head,.focus section[aria-labelledby="l2"],.focus section[aria-labelledby="l3"]{display:none}
+#saveState{font-size:13px;color:var(--text)}
+#diffBox{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+#diffBox h3{font:700 13px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--text);margin-bottom:6px}
+#diffOut{padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--soft);color:var(--ink);line-height:1.9;overflow-wrap:anywhere}
+#diffOut ins{background:var(--tint);font-weight:700;text-decoration:underline;text-underline-offset:3px;border-radius:4px;padding:0 2px}
+#diffOut del{opacity:.7;text-decoration:line-through}
+.row.tools{margin-top:10px}
+#origCount+button{margin-top:6px}
