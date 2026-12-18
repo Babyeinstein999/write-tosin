@@ -53,10 +53,28 @@ function setStatus(text, isError) {
   $("status").className = isError ? "err" : "";
 }
 
-function updateLeft() {
-  const left = Math.max(0, FREE_LIMIT - usedCount());
-  if (isAdmin()) { $("freeLeft").textContent = "Admin: unlimited rewrites"; $("outWrap").classList.remove("locked"); return; }
+let serverUsage = null;
+function renderUsage() {
+  const signedIn = typeof user !== "undefined" && user;
+  if (!signedIn) { serverUsage = null; $("freeLeft").textContent = "Sign in to get " + FREE_LIMIT + " free rewrites"; return; }
+  if (!serverUsage) { $("freeLeft").textContent = ""; return; }
+  if (serverUsage.limit == null) { $("freeLeft").textContent = "Admin: unlimited rewrites"; $("outWrap").classList.remove("locked"); return; }
+  const left = Math.max(0, serverUsage.limit - serverUsage.used);
   $("freeLeft").textContent = left > 0 ? left + " free " + (left === 1 ? "rewrite" : "rewrites") + " left" : "Free rewrites used";
+}
+async function refreshUsage() {
+  try {
+    const { data: sess } = await db.auth.getSession();
+    const token = sess.session ? sess.session.access_token : null;
+    if (!token) return;
+    const r = await fetch("/api/humanize", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: JSON.stringify({ usageOnly: true }) });
+    const d = await r.json().catch(() => ({}));
+    if (r.ok && d.usage) { serverUsage = d.usage; renderUsage(); }
+  } catch {}
+}
+function updateLeft() {
+  renderUsage();
+  if (typeof user !== "undefined" && user && !serverUsage) refreshUsage();
 }
 
 function updateCount() {
@@ -113,7 +131,10 @@ async function humanizeText() {
   const text = $("inputText").value.trim();
   if (!text) { setStatus("Paste or type some text first.", true); $("inputText").focus(); return; }
   if (text.length > MAX) { setStatus("Your text is over " + MAX + " characters. Please shorten it.", true); return; }
-  if (!isAdmin() && usedCount() >= FREE_LIMIT) { lockOutput(); openPlans(); return; }
+
+  const { data: sess } = await db.auth.getSession();
+  const token = sess.session ? sess.session.access_token : null;
+  if (!token) { setStatus("Please sign in to rewrite text. It's free to start.", true); $("authBtn").click(); return; }
 
   const go = $("go");
   go.disabled = true; go.setAttribute("aria-busy", "true");
@@ -124,18 +145,23 @@ async function humanizeText() {
   try {
     const response = await fetch("/api/humanize", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
       body: JSON.stringify({ text, style: val("style"), strength: val("strength") })
     });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok || !data.result) {
+    if (data.usage) { serverUsage = data.usage; renderUsage(); }
+    if (response.status === 403 && data.code === "LIMIT") {
+      setStatus("You've used your free rewrites.", true); lockOutput(); openPlans();
+    } else if (response.status === 401) {
+      setStatus("Your session has expired. Please sign in again.", true);
+    } else if (!response.ok || !data.result) {
       setStatus(friendly(data.error), true);
     } else {
       $("origOut").textContent = text; $("origOut").classList.remove("empty");
       $("origCount").textContent = words(text) + " words";
       $("outputText").value = data.result; updateOutCount();
-      addUse(); updateLeft(); saveHistory(text, data.result);
-      setStatus("Done. Review the result against your original before you use it.");
+      saveHistory(text, data.result);
+      setStatus(data.warning || "Done. Review the result against your original before you use it.", !!data.warning);
       $("result").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     }
   } catch {
