@@ -62,6 +62,8 @@ Rules:
 - Cut filler and stock phrases ("it is important to note", "in today's world", "in conclusion", "furthermore", "plays a crucial role").
 - Prefer specific, concrete words over vague ones. Vary sentence length and avoid starting many sentences the same way.
 - Keep the tone consistent with the one requested.
+- Do not make claims stronger or weaker than the original. Keep hedges and degrees of certainty (for example, "plays a significant role in reducing" must not become "lowers").
+- Do not add new transition words such as "ultimately", "notably" or "overall" unless the original had one.
 - Return only the rewritten text, with no introduction or notes.
 
 Draft:
@@ -75,7 +77,7 @@ ${text}`;
       const reviewPrompt = `You are a meticulous proofreader. Below are an ORIGINAL text and a REWRITE of it. Improve the REWRITE and return the corrected version.
 
 Check and fix:
-1. Meaning: every fact, number, name, date and claim in the ORIGINAL must be in the REWRITE, unchanged. Restore anything dropped or altered. Remove anything the ORIGINAL does not support.
+1. Meaning: every fact, number, name, date and claim in the ORIGINAL must be in the REWRITE, unchanged.  Keep the same level of certainty: do not turn cautious wording ("suggests", "may", "plays a role") into stronger claims. Restore anything dropped or altered. Remove anything the ORIGINAL does not support.
 2. Tone: it should stay ${tone}.
 3. Clarity: fix awkward, vague or repetitive phrasing and any remaining filler.
 4. Correctness: fix grammar, spelling and punctuation.
