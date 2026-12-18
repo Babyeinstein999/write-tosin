@@ -1,0 +1,6 @@
+.hbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.hbar select{font:600 14px var(--sans);padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink)}
+#histCount{margin-left:auto;font-size:13px}
+.hday{font:700 12px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--text);margin:18px 0 6px}
+.hist-title{font-weight:700;color:var(--ink);font-size:16px!important}
+.hist-item input{width:100%;margin-bottom:8px}
