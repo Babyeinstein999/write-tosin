@@ -143,7 +143,7 @@ ${text}`;
 
 Check and fix:
 1. Meaning: every fact, number, name, date and claim in the ORIGINAL must be in the REWRITE, unchanged. Keep the same level of certainty: do not turn cautious wording ("suggests", "may", "plays a role") into stronger claims. Restore anything dropped or altered. Remove anything the ORIGINAL does not support.
-2. Tone: it should stay ${tone}. ${voiceRule ? "Preserve the user-selected Voice Studio settings: " + voiceRule : ""}
+2. Tone: it should stay ${tone}. ${voiceRule ? "Preserve the user-selected Voice Studio settings: " + voiceRule : ""} ${voiceRule ? "Preserve the user-selected Voice Studio settings: " + voiceRule : ""}
 3. Clarity: fix awkward, vague or repetitive phrasing and any remaining filler.
 4. Correctness: fix grammar, spelling and punctuation.
 5. Do not make it longer than needed and do not add new ideas.
