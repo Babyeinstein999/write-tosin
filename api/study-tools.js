@@ -12,7 +12,7 @@ async function getUser(token) {
   return user && user.id ? user : null;
 }
 
-async function consumeAllowance(userId, tool, freeLimit, admin) {
+async function consumeAllowance(userId, tool, freeLimit, admin, consume = true) {
   const r = await fetch(SB + "/rest/v1/rpc/consume_study_tool", {
     method: "POST",
     headers: {
@@ -20,7 +20,7 @@ async function consumeAllowance(userId, tool, freeLimit, admin) {
       Authorization: "Bearer " + process.env.SUPABASE_SECRET_KEY,
       "Content-Type": "application/json"
     },
-    body: JSON.stringify({ p_user_id: userId, p_tool: tool, p_free_limit: freeLimit, p_is_admin: admin })
+    body: JSON.stringify({ p_user_id: userId, p_tool: tool, p_free_limit: freeLimit, p_is_admin: admin, p_consume: consume })
   });
   const data = await r.json().catch(() => ({}));
   if (!r.ok) {
@@ -71,7 +71,7 @@ export default async function handler(req, res) {
 
   const freeLimit = 1;
   let access;
-  try { access = await consumeAllowance(user.id, tool, freeLimit, admin); }
+  try { access = await consumeAllowance(user.id, tool, freeLimit, admin, false); }
   catch (e) { return res.status(503).json({ error: e.message }); }
   if (!access || !access.allowed) {
     return res.status(403).json({
@@ -91,6 +91,11 @@ export default async function handler(req, res) {
   try {
     const result = await askModel(prompt, 0.25);
     if (tool === "flashcards" && (!Array.isArray(result.cards) || result.cards.length < 1)) throw new Error("The flashcards could not be prepared. Please try again.");
+    if (!premium) {
+      const consumed = await consumeAllowance(user.id, tool, freeLimit, admin, true);
+      if (!consumed || !consumed.allowed) return res.status(403).json({ error: "Your free preview has just been used in another request. Premium access will unlock the full tool.", code: "LIMIT", usage: consumed || null });
+      access = consumed;
+    }
     return res.status(200).json({ result, access: { plan: admin ? "admin" : access.plan, premium, used: access.used_count, limit: premium ? null : freeLimit } });
   } catch (e) {
     console.error("Study tool generation failed:", e);
