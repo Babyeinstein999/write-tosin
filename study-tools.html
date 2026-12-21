@@ -4,7 +4,7 @@
 <title>Study Tools | WriteTosin</title>
 <meta name="description" content="Turn your study notes into active-recall flashcards and get structured help planning assignments with WriteTosin.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Source+Serif+4:wght@700;800&display=swap">
-<link rel="stylesheet" href="/app.css?v=1"><link rel="stylesheet" href="/theme-ivory.css?v=2"><link rel="stylesheet" href="/study-tools.css?v=1">
+<link rel="stylesheet" href="/app.css?v=1"><link rel="stylesheet" href="/theme-ivory.css?v=2"><link rel="stylesheet" href="/study-tools.css?v=2">
 </head><body>
 <header class="top"><div class="in"><a class="brand" href="/">Write<em>Tosin</em></a><nav aria-label="Main"><a href="/">Home</a><a href="/app.html">Humanizer</a><a href="/voice-studio.html">Voice Studio</a><button type="button" id="histBtn" hidden>History</button><span id="userBadge" hidden><span id="avatar"></span><span id="userName"></span></span><button type="button" id="authBtn">Sign up</button></nav></div></header>
 <main class="st-main">
@@ -20,7 +20,15 @@
 </section>
 <section class="st-card st-hidden" id="assignPanel" role="tabpanel" aria-labelledby="tabAssign">
 <h2>Understand your assignment</h2><p>Paste the assignment question and instructions. Get help identifying what it asks, planning your structure and deciding what to research.</p>
-<label class="st-label" for="assignInput">Assignment prompt and instructions</label><textarea class="st-input" id="assignInput" maxlength="12000" placeholder="Paste the full assignment question, rubric or lecturer instructions here..."></textarea>
+<label class="st-label" for="assignInput">Assignment prompt and instructions</label>
+<div class="st-upload" id="assignDropZone">
+<input type="file" id="assignFile" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" hidden>
+<span class="st-upload-icon" aria-hidden="true">↑</span><strong>Drop your assignment here</strong>
+<span>or choose a file from your device</span><button type="button" class="st-upload-button" id="chooseAssignFile">Choose file</button>
+<small>PDF, Word (.docx) or text (.txt) · Maximum 10 MB</small>
+<p class="st-upload-status" id="assignFileStatus" role="status" aria-live="polite">Your file is read in this browser and its text is placed in the box below.</p>
+</div>
+<textarea class="st-input" id="assignInput" maxlength="12000" placeholder="Or paste the full assignment question, rubric or lecturer instructions here..."></textarea>
 <div class="st-meta"><span id="assignCount">0 / 12,000 characters</span><span>Free preview: task summary and short outline · Premium: detailed planning</span></div>
 <button type="button" class="st-primary" id="makeAssign">Analyse assignment</button>
 <div class="st-status" id="assignStatus" role="status" aria-live="polite"></div>
@@ -30,5 +38,5 @@
 </main>
 <footer><nav aria-label="Footer"><a href="/">Home</a><a href="/app.html">Humanizer</a><a href="/faq.html">FAQ</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/contact.html">Contact</a></nav><p>© 2026 WriteTosin</p></footer>
 <dialog id="authDialog"><button type="button" class="x" id="authClose" aria-label="Close">×</button><h2 id="authTitle">Sign up</h2><p class="auth-sub">Create your account in minutes. No credit card required.</p><form id="authForm"><div class="row2" id="nameRow"><label>First name<input id="firstName" autocomplete="given-name"></label><label>Last name<input id="lastName" autocomplete="family-name"></label></div><label>Email<input id="email" type="email" required autocomplete="email"></label><label>Password<input id="password" type="password" required minlength="8" autocomplete="new-password"></label><p id="authMsg" role="status"></p><button type="submit" id="authSubmit" class="main">Create an account</button></form><p class="auth-foot"><span id="authSwitchText">Already have an account? </span><button type="button" id="authSwitch">Sign in</button></p></dialog>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.js"></script><script src="/auth.js"></script><script src="/study-tools.js?v=1"></script><script src="/theme-mode.js?v=1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script><script src="/auth.js"></script><script src="/study-tools.js?v=2"></script><script src="/theme-mode.js?v=1"></script>
 </body></html>
