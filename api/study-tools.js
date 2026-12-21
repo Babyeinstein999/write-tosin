@@ -64,7 +64,7 @@ export default async function handler(req, res) {
   const admins = (process.env.ADMIN_EMAILS || "").toLowerCase().split(",").map(x => x.trim()).filter(Boolean);
   const admin = admins.includes((user.email || "").toLowerCase());
   const { tool, text } = req.body || {};
-  if (!["flashcards", "assignment"].includes(tool)) return res.status(400).json({ error: "Choose a valid study tool." });
+  if (!["flashcards", "assignment", "lesson"].includes(tool)) return res.status(400).json({ error: "Choose a valid study tool." });
   if (typeof text !== "string" || text.trim().length < 40 || text.length > 12000) {
     return res.status(400).json({ error: "Please enter between 40 and 12,000 characters." });
   }
@@ -84,13 +84,16 @@ export default async function handler(req, res) {
   const premium = admin || access.plan === "premium";
   const prompt = tool === "flashcards"
     ? `Create study flashcards from the source material. Do not add facts that are not in the source. Keep each answer concise and useful for active recall. Return valid JSON only with this shape: {"title":"short deck title","cards":[{"question":"...","answer":"..."}]}. Create exactly ${premium ? 20 : 3} cards, prioritising core concepts, definitions, processes and important distinctions. Avoid duplicate questions. Source material:\n\n${text}`
-    : premium
-      ? `Act as a supportive university assignment tutor. Help the student understand and plan the work, not submit work dishonestly. Do not fabricate facts, references, quotations or page numbers. Identify ambiguities and state assumptions. Return valid JSON only with this shape: {"title":"...","task_summary":"...","requirements":["..."],"thesis_or_central_approach":"...","outline":[{"heading":"...","purpose":"...","points":["..."]}],"research_questions":["..."],"concepts_to_understand":[{"concept":"...","explanation":"..."}],"referencing_checklist":["..."],"next_steps":["..."]}. Give a detailed, practical plan tailored to the prompt. Do not write a complete ready-to-submit assignment. Assignment prompt and any supplied instructions:\n\n${text}`
-      : `Act as a supportive university assignment tutor. This is a limited free preview. Help the student understand the task without writing a submission for them. Do not invent facts or references. Return valid JSON only with this shape: {"title":"...","task_summary":"...","requirements":["..."],"outline":[{"heading":"...","purpose":"..."}],"next_steps":["..."]}. Keep the output concise: identify the central task, list up to 3 requirements, give a simple 3-part outline and 2 next steps. Assignment prompt:\n\n${text}`;
+    : tool === "lesson"
+      ? `You are Learn with Tosin, a patient, excellent university-level tutor. Teach the learner the topic below from first principles, using clear language, accurate explanations and useful examples. Adapt the depth to the learner's likely level; define technical terms before relying on them. Do not invent citations, quotations, statistics or source claims. If the prompt contains source notes, stay faithful to them and clearly flag uncertainty. Return valid JSON only with this shape: {"title":"...","introduction":"...","sections":[{"heading":"...","explanation":"...","example":"...","key_points":["..."]}],"knowledge_check":[{"question":"...","answer":"..."}],"summary":"..."}. Create ${premium ? "5 to 7" : "up to 3"} developed lesson sections and ${premium ? "5" : "2"} knowledge-check questions. Include examples and key points where useful. Actually teach the subject rather than merely restating the prompt. Topic and study material:\n\n${text}`
+      : premium
+        ? `Act as a supportive university assignment tutor. Help the student understand and plan the work, not submit work dishonestly. Do not fabricate facts, references, quotations or page numbers. Identify ambiguities and state assumptions. Return valid JSON only with this shape: {"title":"...","task_summary":"...","requirements":["..."],"thesis_or_central_approach":"...","outline":[{"heading":"...","purpose":"...","points":["..."]}],"research_questions":["..."],"concepts_to_understand":[{"concept":"...","explanation":"..."}],"referencing_checklist":["..."],"next_steps":["..."]}. Give a detailed, practical plan tailored to the prompt. Do not write a complete ready-to-submit assignment. Assignment prompt and any supplied instructions:\n\n${text}`
+        : `Act as a supportive university assignment tutor. This is a limited free preview. Help the student understand the task without writing a submission for them. Do not invent facts or references. Return valid JSON only with this shape: {"title":"...","task_summary":"...","requirements":["..."],"outline":[{"heading":"...","purpose":"..."}],"next_steps":["..."]}. Keep the output concise: identify the central task, list up to 3 requirements, give a simple 3-part outline and 2 next steps. Assignment prompt:\n\n${text}`;
 
   try {
     const result = await askModel(prompt, 0.25);
     if (tool === "flashcards" && (!Array.isArray(result.cards) || result.cards.length < 1)) throw new Error("The flashcards could not be prepared. Please try again.");
+    if (tool === "lesson" && (!Array.isArray(result.sections) || result.sections.length < 1)) throw new Error("The lesson could not be prepared. Please try again.");
     if (!premium) {
       const consumed = await consumeAllowance(user.id, tool, freeLimit, admin, true);
       if (!consumed || !consumed.allowed) return res.status(403).json({ error: "Your free preview has just been used in another request. Premium access will unlock the full tool.", code: "LIMIT", usage: consumed || null });
