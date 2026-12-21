@@ -115,7 +115,8 @@ export default async function handler(req, res) {
     return res.status(403).json({ error: "You've used your free rewrites.", code: "LIMIT", usage: usage() });
   }
 
-  const tone = TONES[style] || TONES.Standard;
+  const voiceTone = voice && ({Academic:"Academic",Professional:"Professional",Conversational:"Blog",Creative:"Creative",Concise:"Standard",Persuasive:"Professional"})[voice.preset];
+  const tone = TONES[voiceTone] || TONES[style] || TONES.Standard;
   const level = STRENGTH[strength] || STRENGTH.Medium;
   const voiceRule = voiceGuidance(voice);
   const voiceInstruction = voiceRule ? "\n\nAdditional voice direction (follow the user-selected settings):\n" + voiceRule + "\nKeep the source meaning, facts, names, numbers and certainty unchanged. The voice settings guide expression only; they never authorize adding claims or details." : "";
