@@ -30,13 +30,13 @@ async function consumeAllowance(userId, tool, freeLimit, admin, consume = true) 
   return Array.isArray(data) ? data[0] : data;
 }
 
-async function askModel(prompt, temperature = 0.35) {
+async function askModel(prompt, temperature = 0.35, youtubeUrl = "") {
   if (!process.env.GEMINI_API_KEY) throw new Error("The AI service is not configured.");
   const r = await fetch(MODEL_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
     body: JSON.stringify({
-      contents: [{ parts: [{ text: prompt }] }],
+      contents: [{ parts: [...(youtubeUrl ? [{ fileData: { fileUri: youtubeUrl, mimeType: "video/mp4" } }] : []), { text: prompt }] }],
       generationConfig: { temperature, responseMimeType: "application/json" }
     })
   });
@@ -63,10 +63,11 @@ export default async function handler(req, res) {
 
   const admins = (process.env.ADMIN_EMAILS || "").toLowerCase().split(",").map(x => x.trim()).filter(Boolean);
   const admin = admins.includes((user.email || "").toLowerCase());
-  const { tool, text } = req.body || {};
+  const { tool, text, youtubeUrl } = req.body || {};
   if (!["flashcards", "assignment", "lesson"].includes(tool)) return res.status(400).json({ error: "Choose a valid study tool." });
-  if (typeof text !== "string" || text.trim().length < 40 || text.length > 12000) {
-    return res.status(400).json({ error: "Please enter between 40 and 12,000 characters." });
+  const validYoutube = typeof youtubeUrl === "string" && /^https?:\/\/(www\.)?(youtube\.com|youtu\.be)\//i.test(youtubeUrl) && youtubeUrl.length <= 500;
+  if (tool === "lesson" ? ((!validYoutube && (typeof text !== "string" || text.trim().length < 40)) || (typeof text === "string" && text.length > 12000)) : (typeof text !== "string" || text.trim().length < 40 || text.length > 12000)) {
+    return res.status(400).json({ error: "Enter at least 40 characters of text, or provide a valid public YouTube link. Text is limited to 12,000 characters." });
   }
 
   const freeLimit = 1;
@@ -85,13 +86,13 @@ export default async function handler(req, res) {
   const prompt = tool === "flashcards"
     ? `Create study flashcards from the source material. Do not add facts that are not in the source. Keep each answer concise and useful for active recall. Return valid JSON only with this shape: {"title":"short deck title","cards":[{"question":"...","answer":"..."}]}. Create exactly ${premium ? 20 : 3} cards, prioritising core concepts, definitions, processes and important distinctions. Avoid duplicate questions. Source material:\n\n${text}`
     : tool === "lesson"
-      ? `You are Learn with Tosin, a patient, excellent university-level tutor. Teach the learner the topic below from first principles, using clear language, accurate explanations and useful examples. Adapt the depth to the learner's likely level; define technical terms before relying on them. Do not invent citations, quotations, statistics or source claims. If the prompt contains source notes, stay faithful to them and clearly flag uncertainty. Return valid JSON only with this shape: {"title":"...","introduction":"...","sections":[{"heading":"...","explanation":"...","example":"...","key_points":["..."]}],"knowledge_check":[{"question":"...","answer":"..."}],"summary":"..."}. Create ${premium ? "5 to 7" : "up to 3"} developed lesson sections and ${premium ? "5" : "2"} knowledge-check questions. Include examples and key points where useful. Actually teach the subject rather than merely restating the prompt. Topic and study material:\n\n${text}`
+      ? `You are Learn with Tosin, a patient, excellent university-level tutor. Teach the learner the topic below from first principles, using clear language, accurate explanations and useful examples. Adapt the depth to the learner's likely level; define technical terms before relying on them. Do not invent citations, quotations, statistics or source claims. If the prompt contains source notes, stay faithful to them and clearly flag uncertainty. Return valid JSON only with this shape: {"title":"...","introduction":"...","sections":[{"heading":"...","explanation":"...","example":"...","key_points":["..."]}],"knowledge_check":[{"question":"...","answer":"..."}],"summary":"..."}. Create ${premium ? "5 to 7" : "up to 3"} developed lesson sections and ${premium ? "5" : "2"} knowledge-check questions. Include examples and key points where useful. Actually teach the subject rather than merely restating the prompt. Topic and study material:\n\n${text || "Create this lesson from the attached public YouTube video. Explain its actual content accurately."}`
       : premium
         ? `Act as a supportive university assignment tutor. Help the student understand and plan the work, not submit work dishonestly. Do not fabricate facts, references, quotations or page numbers. Identify ambiguities and state assumptions. Return valid JSON only with this shape: {"title":"...","task_summary":"...","requirements":["..."],"thesis_or_central_approach":"...","outline":[{"heading":"...","purpose":"...","points":["..."]}],"research_questions":["..."],"concepts_to_understand":[{"concept":"...","explanation":"..."}],"referencing_checklist":["..."],"next_steps":["..."]}. Give a detailed, practical plan tailored to the prompt. Do not write a complete ready-to-submit assignment. Assignment prompt and any supplied instructions:\n\n${text}`
         : `Act as a supportive university assignment tutor. This is a limited free preview. Help the student understand the task without writing a submission for them. Do not invent facts or references. Return valid JSON only with this shape: {"title":"...","task_summary":"...","requirements":["..."],"outline":[{"heading":"...","purpose":"..."}],"next_steps":["..."]}. Keep the output concise: identify the central task, list up to 3 requirements, give a simple 3-part outline and 2 next steps. Assignment prompt:\n\n${text}`;
 
   try {
-    const result = await askModel(prompt, 0.25);
+    const result = await askModel(prompt, 0.25, tool === "lesson" && validYoutube ? youtubeUrl : "");
     if (tool === "flashcards" && (!Array.isArray(result.cards) || result.cards.length < 1)) throw new Error("The flashcards could not be prepared. Please try again.");
     if (tool === "lesson" && (!Array.isArray(result.sections) || result.sections.length < 1)) throw new Error("The lesson could not be prepared. Please try again.");
     if (!premium) {
