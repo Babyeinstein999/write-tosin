@@ -31,8 +31,30 @@ function voiceGuidance(voice) {
 }
 const MODEL_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
 
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+const RETRYABLE_STATUS = new Set([408, 429, 500, 502, 503, 504]);
+async function fetchWithRetry(url, options, attempts = 3) {
+  let lastError;
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    try {
+      const response = await fetch(url, options);
+      if (response.ok || !RETRYABLE_STATUS.has(response.status) || attempt === attempts - 1) return response;
+      const retryAfter = Number(response.headers.get("retry-after"));
+      const delay = Number.isFinite(retryAfter) && retryAfter > 0
+        ? Math.min(retryAfter * 1000, 3000)
+        : 600 * (2 ** attempt) + Math.floor(Math.random() * 250);
+      await sleep(delay);
+    } catch (error) {
+      lastError = error;
+      if (attempt === attempts - 1) throw error;
+      await sleep(600 * (2 ** attempt) + Math.floor(Math.random() * 250));
+    }
+  }
+  if (lastError) throw lastError;
+}
+
 async function askModel(prompt, temperature) {
-  const response = await fetch(MODEL_URL, {
+  const response = await fetchWithRetry(MODEL_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
     body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature } })
