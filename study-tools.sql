@@ -60,7 +60,7 @@ begin
   order by s.updated_at desc
   limit 1;
 
-  if active_plan = 'premium' then
+  if active_plan in ('premium', 'starter', 'plus', 'pro') then
     return query select true, 'premium'::text, 0;
     return;
   end if;
