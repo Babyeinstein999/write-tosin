@@ -71,3 +71,12 @@ summary{color:var(--ink)}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+/* Explicitly neutralise legacy dark-mode declarations on documentation pages. */
+header{color:var(--ink)}
+header nav a,header .brand{color:var(--ink)}
+header em{color:var(--blue)}
+.doc p,.doc li{color:var(--text)}
+.doc h1,.doc h2,.doc h3,.card h2 a,summary{color:var(--ink)}
+details,.card{background:#fff;border-color:var(--line)}
+.site-foot{border-color:var(--line)}
+.site-foot a{color:var(--ink)}
