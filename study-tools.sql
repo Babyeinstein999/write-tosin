@@ -37,7 +37,7 @@ create or replace function public.consume_study_tool(
 returns table(allowed boolean, plan text, used_count integer)
 language plpgsql
 security definer
-set search_path = public, auth
+set search_path = pg_catalog, public, auth
 as $$
 declare
   active_plan text;
@@ -56,7 +56,7 @@ begin
   from public.subscriptions s
   where s.user_id = p_user_id
     and s.status in ('active', 'trialing')
-    and (s.current_period_end is null or s.current_period_end > now())
+    and (s.current_period_end is null or s.current_period_end > pg_catalog.now())
   order by s.updated_at desc
   limit 1;
 
@@ -78,7 +78,7 @@ begin
     return query select false, 'free'::text, coalesce(current_use, 0);
   elsif p_consume then
     update public.study_tool_usage u
-    set used_count = u.used_count + 1, updated_at = now()
+    set used_count = u.used_count + 1, updated_at = pg_catalog.now()
     where u.user_id = p_user_id and u.tool = p_tool
     returning u.used_count into current_use;
     return query select true, 'free'::text, current_use;
@@ -89,4 +89,4 @@ end;
 $$;
 
 revoke all on function public.consume_study_tool(uuid, text, integer, boolean, boolean) from public, anon, authenticated;
-grant execute on function public.consume_study_tool(uuid, text, integer, boolean) to service_role;
+grant execute on function public.consume_study_tool(uuid, text, integer, boolean, boolean) to service_role;
