@@ -18,6 +18,17 @@ const STRENGTH = {
   Strong: { temp: 0.9, rule: "full rewrite: rebuild sentences and paragraphs for clarity and natural flow, keeping the meaning, facts and order of ideas" }
 };
 
+const VOICE_PRESETS = ["Academic","Professional","Conversational","Creative","Concise","Persuasive"];
+const VOICE_CONTROLS = ["formality","warmth","confidence","complexity","expressiveness","variation"];
+function voiceGuidance(voice) {
+  if (!voice || typeof voice !== "object") return "";
+  const preset = VOICE_PRESETS.includes(voice.preset) ? voice.preset : "Custom";
+  const controls = voice.controls && typeof voice.controls === "object" ? voice.controls : {};
+  const labels = { formality:["casual and informal","formal and polished"], warmth:["reserved and neutral","warm and friendly"], confidence:["careful and measured","confident and assertive"], complexity:["simple everyday vocabulary","sophisticated and discipline-appropriate vocabulary"], expressiveness:["restrained and direct","expressive and vivid"], variation:["consistent sentence patterns","varied sentence lengths and rhythm"] };
+  const settings = VOICE_CONTROLS.map(key => { const n=Number(controls[key]); const value=Number.isFinite(n)?Math.max(0,Math.min(100,n)):50; const [low,high]=labels[key]; return key+": "+(value<35?low:value>65?high:"balanced between "+low+" and "+high)+" ("+value+"/100)"; }).join("; ");
+  const custom = typeof voice.custom === "string" ? voice.custom.slice(0,500).trim() : "";
+  return "User-selected voice preset: "+preset+". Voice controls: "+settings+"."+(custom?" Additional user instructions: "+custom:"");
+}
 const MODEL_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
 
 async function askModel(prompt, temperature) {
@@ -94,7 +105,7 @@ export default async function handler(req, res) {
   }
   const usage = () => ({ used, limit: admin ? null : FREE_LIMIT });
 
-  const { text, style, strength, usageOnly } = req.body || {};
+  const { text, style, strength, usageOnly, voice } = req.body || {};
   if (usageOnly) return res.status(200).json({ usage: usage() });
 
   if (typeof text !== "string" || !text.trim() || text.length > 5000) {
@@ -106,6 +117,8 @@ export default async function handler(req, res) {
 
   const tone = TONES[style] || TONES.Standard;
   const level = STRENGTH[strength] || STRENGTH.Medium;
+  const voiceRule = voiceGuidance(voice);
+  const voiceInstruction = voiceRule ? "\n\nAdditional voice direction (follow the user-selected settings):\n" + voiceRule + "\nKeep the source meaning, facts, names, numbers and certainty unchanged. The voice settings guide expression only; they never authorize adding claims or details." : "";
 
   const rewritePrompt = `You are an expert human editor. Rewrite the draft below so it reads clearly and naturally. Tone: ${tone}. Editing strength: ${level.rule}.
 
@@ -130,7 +143,7 @@ ${text}`;
 
 Check and fix:
 1. Meaning: every fact, number, name, date and claim in the ORIGINAL must be in the REWRITE, unchanged. Keep the same level of certainty: do not turn cautious wording ("suggests", "may", "plays a role") into stronger claims. Restore anything dropped or altered. Remove anything the ORIGINAL does not support.
-2. Tone: it should stay ${tone}.
+2. Tone: it should stay ${tone}. ${voiceRule ? "Preserve the user-selected Voice Studio settings: " + voiceRule : ""}
 3. Clarity: fix awkward, vague or repetitive phrasing and any remaining filler.
 4. Correctness: fix grammar, spelling and punctuation.
 5. Do not make it longer than needed and do not add new ideas.
