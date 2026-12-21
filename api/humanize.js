@@ -120,7 +120,7 @@ export default async function handler(req, res) {
   const voiceRule = voiceGuidance(voice);
   const voiceInstruction = voiceRule ? "\n\nAdditional voice direction (follow the user-selected settings):\n" + voiceRule + "\nKeep the source meaning, facts, names, numbers and certainty unchanged. The voice settings guide expression only; they never authorize adding claims or details." : "";
 
-  const rewritePrompt = `You are an expert human editor. Rewrite the draft below so it reads clearly and naturally. Tone: ${tone}. Editing strength: ${level.rule}.
+  const rewritePrompt = `You are an expert human editor. Rewrite the draft below so it reads clearly and naturally. Tone: ${tone}. Editing strength: ${level.rule}.${voiceInstruction}
 
 Rules:
 - Keep every fact, name, number, date and the original meaning. Never invent facts, quotes, sources or examples.
