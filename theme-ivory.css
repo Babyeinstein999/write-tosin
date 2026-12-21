@@ -1,0 +1,73 @@
+/* WriteTosin Ivory & Midnight theme — visual layer only. */
+:root{
+  color-scheme:light;
+  --navy:#172554;
+  --blue:#3456D1;
+  --ink:#172554;
+  --text:#64748B;
+  --line:#E2E8F0;
+  --bg:#F7F8FC;
+  --panel:#FFFFFF;
+  --soft:#F8FAFF;
+  --tint:#EEF2FF;
+  --accent:#3456D1;
+  --btn:#3456D1;
+  --err:#B42318;
+  --sh:0 1px 2px rgba(23,37,84,.04),0 10px 28px rgba(23,37,84,.06);
+  --surface:#FFFFFF;
+  --surface-soft:#F8FAFF;
+  --shadow-sm:0 2px 8px rgba(23,37,84,.04);
+  --shadow-md:0 10px 28px rgba(23,37,84,.07);
+  --shadow-lg:0 20px 48px rgba(23,37,84,.10);
+}
+html{color-scheme:light}
+body{background:var(--bg);color:var(--text)}
+h1,h2,h3,strong,b{color:var(--ink)}
+a{color:var(--blue)}
+:focus-visible{outline-color:#3456D1}
+.brand{color:var(--ink)!important}
+.brand em{color:var(--blue)!important}
+.top{background:rgba(247,248,252,.94);border-color:var(--line)}
+.top nav a:hover,footer a:hover{color:var(--blue)}
+button,.btn{border-color:var(--line);background:#fff;color:var(--ink)}
+button:hover,.btn:not(.pri):hover{background:var(--tint);border-color:#C7D2FE}
+button.main,.btn.main,.btn.pri,button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+button.main:hover,.btn.main:hover,.btn.pri:hover{background:#2845B0;border-color:#2845B0}
+.panel,.card,.kpi,.hist-item,.plan,details,.editor{background:#fff;border-color:var(--line);box-shadow:var(--sh)}
+textarea,input,select{background:var(--soft);color:var(--ink);border-color:var(--line)}
+textarea:focus,input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(52,86,209,.10)}
+textarea::placeholder,input::placeholder{color:#8491A8}
+.lab,.head h1,.doc h1,.doc h2,.steps h2,.faq-home h2{color:var(--ink)}
+.n,.steps article:before,.num{background:var(--blue)}
+.ch span,.step,.plan{background:var(--soft)}
+.ch input:checked+span{background:var(--tint);border-color:var(--blue)}
+.ch input:checked+span b:before{color:var(--blue)}
+.pill,.badge{background:var(--blue)}
+#avatar{background:var(--blue)}
+#diffOut ins{background:var(--tint)}
+dialog{background:#fff;color:var(--ink);border-color:var(--line)}
+dialog::backdrop{background:rgba(23,37,84,.48)}
+footer,.site-foot{border-color:var(--line)}
+/* Landing page */
+.final{background:#172554;color:#E2E8F0}
+.final h2{color:#fff}
+.final .btn{background:#fff;color:#172554;border-color:#fff}
+.trust{background:#fff;border-color:var(--line)}
+/* Workspace and dashboard */
+main#workspace{max-width:1080px}
+#outputText,.orig{background:#fff}
+#status.err{color:var(--err)}
+/* Legacy content pages */
+.doc{line-height:1.75}
+.doc h1{letter-spacing:-.025em}
+.doc h2{color:var(--ink)}
+.doc .card{background:#fff}
+details{background:#fff}
+summary{color:var(--ink)}
+@media(max-width:640px){
+  .top .in,.top .wrap{padding-left:16px;padding-right:16px}
+  .doc p,.doc li{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
