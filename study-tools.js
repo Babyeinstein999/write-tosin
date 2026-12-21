@@ -1,6 +1,6 @@
 (function(){
  const $=id=>document.getElementById(id);
- const tabs=[[$("tabFlash"),$("flashPanel")],[$("tabAssign"),$("assignPanel")]];
+ const tabs=[[$("tabFlash"),$("flashPanel")],[$("tabAssign"),$("assignPanel")],[$("tabLearn"),$("learnPanel")]];
  tabs.forEach(([btn,panel])=>btn.addEventListener("click",()=>{tabs.forEach(([b,p])=>{const active=b===btn;b.setAttribute("aria-selected",String(active));p.classList.toggle("st-hidden",!active);});}));
  function count(id,out){const el=$(id);$(out).textContent=el.value.length+" / 12,000 characters";}
  $("flashInput").addEventListener("input",()=>count("flashInput","flashCount"));
