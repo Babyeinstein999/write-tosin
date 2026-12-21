@@ -5,6 +5,39 @@
  function count(id,out){const el=$(id);$(out).textContent=el.value.length+" / 12,000 characters";}
  $("flashInput").addEventListener("input",()=>count("flashInput","flashCount"));
  $("assignInput").addEventListener("input",()=>count("assignInput","assignCount"));
+ const fileInput=$("assignFile"), dropZone=$("assignDropZone"), fileStatus=$("assignFileStatus");
+ const MAX_FILE_BYTES=10*1024*1024, MAX_TEXT_LENGTH=12000;
+ $("chooseAssignFile").addEventListener("click",()=>fileInput.click());
+ fileInput.addEventListener("change",()=>{if(fileInput.files&&fileInput.files[0])loadAssignmentFile(fileInput.files[0]);});
+ ["dragenter","dragover"].forEach(type=>dropZone.addEventListener(type,e=>{e.preventDefault();e.stopPropagation();dropZone.classList.add("is-dragging");}));
+ ["dragleave","drop"].forEach(type=>dropZone.addEventListener(type,e=>{e.preventDefault();e.stopPropagation();dropZone.classList.remove("is-dragging");}));
+ dropZone.addEventListener("drop",e=>{const file=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(file)loadAssignmentFile(file);});
+ async function loadAssignmentFile(file){
+  const ext=(file.name||"").toLowerCase().split(".").pop();
+  if(file.size>MAX_FILE_BYTES){fileStatus.textContent="That file is larger than 10 MB. Please choose a smaller file.";fileStatus.classList.add("error");return;}
+  if(!["pdf","docx","txt"].includes(ext)){fileStatus.textContent="Unsupported file type. Choose a PDF, Word (.docx) or text (.txt) file.";fileStatus.classList.add("error");return;}
+  fileStatus.classList.remove("error");fileStatus.textContent="Reading "+file.name+"…";
+  try{
+   let extracted="";
+   if(ext==="txt") extracted=await file.text();
+   else if(ext==="docx"){
+    if(!window.mammoth)throw new Error("The Word document reader could not load. Refresh the page and try again.");
+    extracted=(await window.mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()})).value||"";
+   }else{
+    if(!window.pdfjsLib)throw new Error("The PDF reader could not load. Refresh the page and try again.");
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    const pdf=await window.pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise, pages=[];
+    for(let n=1;n<=pdf.numPages;n++){const page=await pdf.getPage(n),content=await page.getTextContent();pages.push(content.items.map(item=>item.str||"").join(" "));}
+    extracted=pages.join("\n\n");
+   }
+   extracted=extracted.replace(/\u0000/g,"").trim();
+   if(!extracted)throw new Error("No selectable text was found. Scanned PDFs and images need OCR; please use a text-based PDF or paste the instructions.");
+   const clipped=extracted.length>MAX_TEXT_LENGTH;
+   $("assignInput").value=extracted.slice(0,MAX_TEXT_LENGTH);count("assignInput","assignCount");
+   fileStatus.textContent=clipped?"Loaded "+file.name+". Text was shortened to 12,000 characters; review it to ensure the key instructions are included.":"Loaded "+file.name+". Review or edit the text below before analysing it.";
+  }catch(error){fileStatus.textContent=error.message||"Couldn't read that file. Please try another file or paste the text.";fileStatus.classList.add("error");}
+  finally{fileInput.value="";}
+ }
  let cards=[];
  function setStatus(id,msg,error){$(id).textContent=msg;$(id).classList.toggle("error",!!error);}
  async function generate(tool){
