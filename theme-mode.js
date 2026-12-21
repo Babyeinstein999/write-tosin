@@ -9,8 +9,7 @@
   };
   const current = () => saved() === "system" ? (systemDark() ? "dark" : "light") : saved();
   const apply = mode => {
-    if (mode === "system") root.removeAttribute("data-theme");
-    else root.setAttribute("data-theme", mode);
+    root.setAttribute("data-theme", mode === "system" ? (systemDark() ? "dark" : "light") : mode);
     try { if (mode === "system") localStorage.removeItem(KEY); else localStorage.setItem(KEY, mode); } catch {}
     update();
   };
@@ -38,10 +37,10 @@
   auto.addEventListener("click", () => apply("system"));
   group.append(toggle, auto);
   document.body.append(group);
-  update();
+  apply(saved());
   if (window.matchMedia) {
     const media = window.matchMedia("(prefers-color-scheme: dark)");
-    const changed = () => { if (saved() === "system") update(); };
+    const changed = () => { if (saved() === "system") { root.setAttribute("data-theme", systemDark() ? "dark" : "light"); update(); } };
     if (media.addEventListener) media.addEventListener("change", changed);
     else if (media.addListener) media.addListener(changed);
   }
