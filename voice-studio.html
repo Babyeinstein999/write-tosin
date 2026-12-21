@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice Studio | WriteTosin</title>
+<meta name="description" content="Shape the personality, tone and rhythm of your writing with WriteTosin Voice Studio.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:wght@700;800&display=swap">
+<link rel="stylesheet" href="/app.css?v=1"><link rel="stylesheet" href="/voice-studio.css?v=1">
+<script>try{const s=localStorage.getItem("writetosin-theme");document.documentElement.setAttribute("data-theme",s==="light"||s==="dark"?s:(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))}catch{document.documentElement.setAttribute("data-theme",matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}</script>
+<link rel="stylesheet" href="/theme-ivory.css?v=2">
+</head>
+<body>
+<a class="skip" href="#studio">Skip to Voice Studio</a>
+<header class="top"><div class="in"><a class="brand" href="/">Write<em>Tosin</em></a><nav aria-label="Main"><a href="/app.html">Humanizer</a><a href="/">Home</a><span id="userBadge" hidden><span id="avatar"></span><span id="userName"></span></span><button type="button" id="authBtn">Sign up</button></nav></div></header>
+<main id="studio" class="vs-main">
+<div class="vs-heading"><span class="vs-kicker">YOUR WRITING, YOUR VOICE</span><h1>Voice Studio</h1><p>Shape how your writing sounds. Choose a starting style, fine-tune the details, and keep your meaning intact.</p></div>
+<div class="vs-grid">
+<section class="panel vs-controls" aria-labelledby="voiceTitle">
+<h2 id="voiceTitle">1. Choose your voice</h2><p class="vs-muted">Start with a preset, then make it your own.</p>
+<div class="vs-presets" id="presets">
+<button type="button" class="vs-preset active" data-preset="Academic"><b>Academic</b><small>Scholarly, precise and measured</small></button>
+<button type="button" class="vs-preset" data-preset="Professional"><b>Professional</b><small>Polished, confident and direct</small></button>
+<button type="button" class="vs-preset" data-preset="Conversational"><b>Conversational</b><small>Warm, natural and approachable</small></button>
+<button type="button" class="vs-preset" data-preset="Creative"><b>Creative</b><small>Expressive with varied rhythm</small></button>
+<button type="button" class="vs-preset" data-preset="Concise"><b>Concise</b><small>Focused, clear and economical</small></button>
+<button type="button" class="vs-preset" data-preset="Persuasive"><b>Persuasive</b><small>Convincing without exaggeration</small></button>
+</div>
+<div class="vs-divider"></div>
+<h2>2. Fine-tune your voice</h2>
+<div id="sliders" class="vs-sliders">
+<label class="vs-range"><span><b>Formality</b><output>70%</output></span><input type="range" min="0" max="100" value="70" data-control="formality"><small><span>Casual</span><span>Formal</span></small></label>
+<label class="vs-range"><span><b>Warmth</b><output>55%</output></span><input type="range" min="0" max="100" value="55" data-control="warmth"><small><span>Reserved</span><span>Friendly</span></small></label>
+<label class="vs-range"><span><b>Confidence</b><output>65%</output></span><input type="range" min="0" max="100" value="65" data-control="confidence"><small><span>Measured</span><span>Assertive</span></small></label>
+<label class="vs-range"><span><b>Vocabulary</b><output>60%</output></span><input type="range" min="0" max="100" value="60" data-control="complexity"><small><span>Simple</span><span>Sophisticated</span></small></label>
+<label class="vs-range"><span><b>Expressiveness</b><output>45%</output></span><input type="range" min="0" max="100" value="45" data-control="expressiveness"><small><span>Restrained</span><span>Expressive</span></small></label>
+<label class="vs-range"><span><b>Sentence variation</b><output>70%</output></span><input type="range" min="0" max="100" value="70" data-control="variation"><small><span>Consistent</span><span>Varied</span></small></label>
+</div>
+<label class="vs-custom">Your own instructions <span class="vs-muted">(optional)</span><textarea id="customVoice" rows="3" maxlength="500" placeholder="Example: Sound like a thoughtful university student. Be clear and mature, but avoid overly formal language."></textarea></label>
+<div class="vs-actions"><button type="button" id="saveVoice">Save my voice</button><button type="button" id="resetVoice">Reset controls</button><span id="voiceSaved" role="status"></span></div>
+</section>
+<section class="panel vs-editor" aria-labelledby="draftTitle">
+<h2 id="draftTitle">3. Shape your writing</h2><p class="vs-muted">Paste your draft. Your original stays untouched while you work.</p>
+<label class="vs-field">Your original draft<textarea id="voiceInput" maxlength="5000" placeholder="Paste or write your text here..."></textarea></label>
+<div class="vs-meta"><span id="voiceCount">0 / 5,000 characters</span><span>Maximum 5,000 characters</span></div>
+<button type="button" class="main vs-run" id="voiceRun">Apply my voice <span aria-hidden="true">→</span></button>
+<p id="voiceStatus" role="status" aria-live="polite"></p>
+<div class="vs-divider"></div>
+<div class="vs-result-head"><h2>Your new voice</h2><button type="button" id="copyVoice" disabled>Copy result</button></div>
+<textarea id="voiceOutput" class="vs-output" placeholder="Your rewritten text will appear here..." aria-label="Rewritten text"></textarea>
+<div class="vs-result-foot"><span id="resultCount"></span><button type="button" id="replaceVoice" disabled>Use as my new draft</button></div>
+<p class="vs-disclaimer">Review the result before using it. AI can make mistakes; check facts, names and numbers against your original.</p>
+</section>
+</div>
+</main>
+<footer><nav aria-label="Footer"><a href="/">Home</a><a href="/app.html">Humanizer</a><a href="/faq.html">FAQ</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/contact.html">Contact</a></nav><p>© 2026 WriteTosin</p></footer>
+<dialog id="authDialog"><button type="button" class="x" id="authClose" aria-label="Close">×</button><h2 id="authTitle">Sign up</h2><p class="auth-sub">Create your account in minutes. No credit card required.</p><form id="authForm"><div class="row2" id="nameRow"><label>First name<input id="firstName" autocomplete="given-name"></label><label>Last name<input id="lastName" autocomplete="family-name"></label></div><label>Email<input id="email" type="email" required autocomplete="email"></label><label>Password<input id="password" type="password" required minlength="8" autocomplete="new-password"></label><p id="authMsg" role="status"></p><button type="submit" id="authSubmit" class="main">Create an account</button></form><p class="auth-foot"><span id="authSwitchText">Already have an account? </span><button type="button" id="authSwitch">Sign in</button></p></dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.js"></script><script src="/auth.js"></script><script src="/voice-studio.js?v=1"></script><script src="/theme-mode.js?v=1"></script>
+</body></html>
