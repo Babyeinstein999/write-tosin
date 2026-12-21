@@ -31,7 +31,8 @@ create or replace function public.consume_study_tool(
   p_user_id uuid,
   p_tool text,
   p_free_limit integer default 1,
-  p_is_admin boolean default false
+  p_is_admin boolean default false,
+  p_consume boolean default true
 )
 returns table(allowed boolean, plan text, used_count integer)
 language plpgsql
@@ -68,21 +69,24 @@ begin
   values (p_user_id, p_tool, 0)
   on conflict (user_id, tool) do nothing;
 
-  update public.study_tool_usage u
-  set used_count = u.used_count + 1, updated_at = now()
-  where u.user_id = p_user_id and u.tool = p_tool and u.used_count < p_free_limit
-  returning u.used_count into current_use;
+  select u.used_count into current_use
+  from public.study_tool_usage u
+  where u.user_id = p_user_id and u.tool = p_tool
+  for update;
 
-  if current_use is not null then
+  if coalesce(current_use, 0) >= p_free_limit then
+    return query select false, 'free'::text, coalesce(current_use, 0);
+  elsif p_consume then
+    update public.study_tool_usage u
+    set used_count = u.used_count + 1, updated_at = now()
+    where u.user_id = p_user_id and u.tool = p_tool
+    returning u.used_count into current_use;
     return query select true, 'free'::text, current_use;
   else
-    select u.used_count into current_use
-    from public.study_tool_usage u
-    where u.user_id = p_user_id and u.tool = p_tool;
-    return query select false, 'free'::text, coalesce(current_use, 0);
+    return query select true, 'free'::text, coalesce(current_use, 0);
   end if;
 end;
 $$;
 
-revoke all on function public.consume_study_tool(uuid, text, integer, boolean) from public, anon, authenticated;
+revoke all on function public.consume_study_tool(uuid, text, integer, boolean, boolean) from public, anon, authenticated;
 grant execute on function public.consume_study_tool(uuid, text, integer, boolean) to service_role;
