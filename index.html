@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Source+Serif+4:wght@600;700;800&display=swap">
 <link rel="stylesheet" href="landing.css?v=1">
 <script>document.documentElement.classList.add("js")</script>
-<link rel="stylesheet" href="/theme-ivory.css?v=1">
+<script>try{const saved=localStorage.getItem("writetosin-theme");document.documentElement.setAttribute("data-theme",saved==="light"||saved==="dark"?saved:(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))}catch{document.documentElement.setAttribute("data-theme",matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}</script><link rel="stylesheet" href="/theme-ivory.css?v=1">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -100,4 +100,5 @@
 const els=document.querySelectorAll(".rv");
 if("IntersectionObserver" in window&&!matchMedia("(prefers-reduced-motion: reduce)").matches){const io=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target)}}),{threshold:.12});els.forEach(el=>io.observe(el))}else{els.forEach(el=>el.classList.add("in"))}
 </script>
+<script src="/theme-mode.js?v=1"></script>
 </body></html>
