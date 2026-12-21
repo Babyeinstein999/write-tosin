@@ -17,7 +17,7 @@ create index if not exists subscriptions_user_status_idx on public.subscriptions
 create table if not exists public.study_tool_usage (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
-  tool text not null check (tool in ('flashcards', 'assignment')),
+  tool text not null check (tool in ('flashcards', 'assignment', 'lesson')),
   used_count integer not null default 0 check (used_count >= 0),
   updated_at timestamptz not null default now(),
   unique(user_id, tool)
@@ -43,7 +43,7 @@ declare
   active_plan text;
   current_use integer;
 begin
-  if p_tool not in ('flashcards', 'assignment') then
+  if p_tool not in ('flashcards', 'assignment', 'lesson') then
     raise exception 'Invalid study tool';
   end if;
 
