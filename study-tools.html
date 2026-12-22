@@ -1,14 +1,16 @@
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Study Tools | WriteTosin</title>
-<meta name="description" content="Turn your study notes into active-recall flashcards and get structured help planning assignments with WriteTosin.">
+<title>AI Study Tools: Flashcards & Assignment Helper | WriteTosin</title>
+<meta name="description" content="Use WriteTosin AI study tools to turn notes into active-recall flashcards, plan assignments and build guided lessons from topics or study material.">
+<link rel="canonical" href="https://write-tosin.vercel.app/study-tools.html">
+<meta property="og:type" content="website"><meta property="og:url" content="https://write-tosin.vercel.app/study-tools.html"><meta property="og:title" content="AI Study Tools: Flashcards & Assignment Helper | WriteTosin"><meta property="og:description" content="Create active-recall flashcards, understand assignment prompts and build guided lessons with WriteTosin."><meta name="twitter:card" content="summary">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Source+Serif+4:wght@700;800&display=swap">
 <link rel="stylesheet" href="/app.css?v=1"><link rel="stylesheet" href="/theme-ivory.css?v=2"><link rel="stylesheet" href="/study-tools.css?v=3">
 </head><body>
-<header class="top"><div class="in"><a class="brand" href="/">Write<em>Tosin</em></a><nav aria-label="Main"><a href="/">Home</a><a href="/app.html">Humanizer</a><a href="/voice-studio.html">Voice Studio</a><button type="button" id="histBtn" hidden>History</button><span id="userBadge" hidden><span id="avatar"></span><span id="userName"></span></span><button type="button" id="authBtn">Sign up</button></nav></div></header>
+<header class="top"><div class="in"><a class="brand" href="/">Write<em>Tosin</em></a><nav aria-label="Main"><a href="/">Home</a><a href="/ai-humanizer.html">AI Humanizer</a><a href="/voice-studio.html">Voice Studio</a><button type="button" id="histBtn" hidden>History</button><span id="userBadge" hidden><span id="avatar"></span><span id="userName"></span></span><button type="button" id="authBtn">Sign up</button></nav></div></header>
 <main class="st-main">
-<header class="st-head"><span class="st-kicker">LEARN WITH PURPOSE</span><h1>Study Tools</h1><p>Turn your notes into active-recall flashcards, or get a clearer plan for your next assignment. Your source material stays yours.</p></header>
+<header class="st-head"><span class="st-kicker">LEARN WITH PURPOSE</span><h1>AI Study Tools for Flashcards, Assignments and Guided Lessons</h1><p>Use WriteTosin to turn study notes into active-recall flashcards, understand assignment instructions and build guided lessons from a topic or your own material. Review every result and keep your learning grounded in your sources.</p></header>
 <div class="st-tabs" role="tablist" aria-label="Study tools"><button type="button" role="tab" id="tabFlash" aria-selected="true" aria-controls="flashPanel">Flashcards</button><button type="button" role="tab" id="tabAssign" aria-selected="false" aria-controls="assignPanel">Assignment Helper</button><button type="button" role="tab" id="tabLearn" aria-selected="false" aria-controls="learnPanel">Learn with Tosin</button></div>
 <section class="st-card" id="flashPanel" role="tabpanel" aria-labelledby="tabFlash">
 <h2>Build a flashcard deck</h2><p>Paste lecture notes, textbook extracts or revision material. We'll turn the key ideas into questions and answers.</p>
@@ -52,6 +54,7 @@
 <div class="st-result st-hidden" id="lessonResult"></div>
 <div class="st-library"><div class="st-library-head"><div><h2>Your learning library</h2><p>Lessons are saved in this browser on this device.</p></div><button type="button" class="st-source-button" id="newFolder">＋ New folder</button></div><div id="folderList" class="st-folder-list"></div><div id="lessonLibrary" class="st-lesson-list"><p class="st-library-empty">Your saved lessons will appear here.</p></div></div>
 </section>
+<section class="st-card" aria-labelledby="more-tools-title"><h2 id="more-tools-title">Explore more WriteTosin tools</h2><p>WriteTosin brings study support and writing assistance together. Use the AI Humanizer to improve clarity and flow in your own drafts, or open the writing workspace to choose a tone and editing strength.</p><p><a href="/ai-humanizer.html">Explore the AI Humanizer</a> · <a href="/app.html">Open the AI writing workspace</a> · <a href="/blog.html">Read writing and study guides</a></p></section>
 </main>
 <footer><nav aria-label="Footer"><a href="/">Home</a><a href="/app.html">Humanizer</a><a href="/faq.html">FAQ</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/contact.html">Contact</a></nav><p>© 2026 WriteTosin</p></footer>
 <dialog id="authDialog"><button type="button" class="x" id="authClose" aria-label="Close">×</button><h2 id="authTitle">Sign up</h2><p class="auth-sub">Create your account in minutes. No credit card required.</p><form id="authForm"><div class="row2" id="nameRow"><label>First name<input id="firstName" autocomplete="given-name"></label><label>Last name<input id="lastName" autocomplete="family-name"></label></div><label>Email<input id="email" type="email" required autocomplete="email"></label><label>Password<input id="password" type="password" required minlength="8" autocomplete="new-password"></label><p id="authMsg" role="status"></p><button type="submit" id="authSubmit" class="main">Create an account</button></form><p class="auth-foot"><span id="authSwitchText">Already have an account? </span><button type="button" id="authSwitch">Sign in</button></p></dialog>
