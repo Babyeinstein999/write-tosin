@@ -1,4 +1,4 @@
-import { paypalRequest, syncPaypalSubscription } from "./_lib.js";
+import { paypalRequest, syncPaypalSubscription } from "../../lib/paypal.js";
 
 export const config = { api: { bodyParser: { sizeLimit: "1mb" } } };
 
