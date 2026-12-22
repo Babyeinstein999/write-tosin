@@ -1,4 +1,4 @@
-import { getUserFromRequest, getPlanIds, syncPaypalSubscription } from "./_lib.js";
+import { getUserFromRequest, getPlanIds, syncPaypalSubscription } from "../../lib/paypal.js";
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Use POST." });
