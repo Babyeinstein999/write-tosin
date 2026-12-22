@@ -127,8 +127,8 @@ details,.card{background:#fff;border-color:var(--line)}
 :root[data-theme="dark"] .pill,:root[data-theme="dark"] .badge,:root[data-theme="dark"] #avatar{background:var(--btn);color:#fff}
 :root[data-theme="dark"] .demo-chip{background:var(--tint);color:var(--ink)}
 :root[data-theme="dark"] .n,:root[data-theme="dark"] .steps article:before,:root[data-theme="dark"] .num{background:var(--btn)}
-.wt-theme-controls{position:fixed;right:20px;bottom:20px;z-index:10000;display:flex;gap:8px;align-items:center}
+.wt-theme-controls{position:fixed;left:20px;bottom:20px;right:auto;z-index:10000;display:flex;gap:8px;align-items:center}
 .wt-theme-toggle,.wt-theme-auto{min-height:42px;padding:9px 14px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);box-shadow:0 8px 24px rgba(0,0,0,.16);font:600 13px/1.2 Inter,system-ui,sans-serif;cursor:pointer}
 .wt-theme-toggle:hover,.wt-theme-auto:hover{background:var(--tint);border-color:var(--accent)}
 .wt-theme-auto[hidden]{display:none}
-@media(max-width:640px){.wt-theme-controls{right:12px;bottom:12px}.wt-theme-toggle,.wt-theme-auto{min-height:40px;padding:8px 12px}}
+@media(max-width:640px){.wt-theme-controls{left:12px;bottom:12px;right:auto}.wt-theme-toggle,.wt-theme-auto{min-height:40px;padding:8px 12px}}
