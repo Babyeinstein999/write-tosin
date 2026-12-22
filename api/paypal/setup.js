@@ -22,7 +22,7 @@ export default async function handler(req, res) {
       if (Object.keys(getPlanIds()).length === 6) return res.status(409).json({ error: "PayPal plans are already configured. No duplicates were created." });
       const product = await paypalRequest("/v1/catalogs/products", {
         method: "POST",
-        headers: { "PayPal-Request-Id": "writetosin-product-" + Date.now() },
+        headers: { "PayPal-Request-Id": "writetosin-product-v1" },
         body: {
           name: "WriteTosin Subscription",
           description: "Writing and study tools subscription for WriteTosin",
@@ -35,7 +35,7 @@ export default async function handler(req, res) {
       for (const [key, spec] of Object.entries(specs)) {
         const plan = await paypalRequest("/v1/billing/plans", {
           method: "POST",
-          headers: { "PayPal-Request-Id": "writetosin-" + key + "-" + Date.now() },
+          headers: { "PayPal-Request-Id": "writetosin-" + key + "-v1" },
           body: {
             product_id: product.id,
             name: spec.name,
@@ -70,7 +70,7 @@ export default async function handler(req, res) {
       if (found) return res.status(200).json({ webhookId: found.id, url, reused: true });
       const created = await paypalRequest("/v1/notifications/webhooks", {
         method: "POST",
-        headers: { "PayPal-Request-Id": "writetosin-webhook-" + Date.now() },
+        headers: { "PayPal-Request-Id": "writetosin-webhook-v1" },
         body: {
           url,
           event_types: [
