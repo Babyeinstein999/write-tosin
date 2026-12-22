@@ -10,7 +10,9 @@ export default async function handler(req, res) {
     return res.status(503).json({ error: "PayPal plans are not configured yet." });
   }
   try {
-    const origin = "https://write-tosin.vercel.app";
+    const host = process.env.VERCEL_URL;
+    if (!host || !host.endsWith(".vercel.app")) throw new Error("This checkout environment is not configured. Please contact support.");
+    const origin = "https://" + host;
     const subscription = await paypalRequest("/v1/billing/subscriptions", {
       method: "POST",
       headers: { "PayPal-Request-Id": "wt-" + user.id + "-" + planKey + "-" + Date.now() },
