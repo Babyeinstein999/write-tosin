@@ -1,4 +1,4 @@
-import { getUserFromRequest, getPlanIds } from "./_lib.js";
+import { getUserFromRequest, getPlanIds } from "../../lib/paypal.js";
 
 export default async function handler(req, res) {
   if (req.method !== "GET") return res.status(405).json({ error: "Use GET." });
