@@ -1,4 +1,4 @@
-import { getUserFromRequest, isAdmin, paypalRequest, getPlanIds } from "./_lib.js";
+import { getUserFromRequest, isAdmin, paypalRequest, getPlanIds } from "../../lib/paypal.js";
 
 export const config = { maxDuration: 60 };
 
