@@ -1,24 +1,9 @@
 /* PayPal subscription checkout for WriteTosin. Loaded after script.js and workspace.js. */
 (function () {
   const $ = id => document.getElementById(id);
-  let sdkPromise;
 
   function selectedPeriod() {
     return document.querySelector(".seg button.on")?.dataset.period || "monthly";
-  }
-
-  function loadSdk(clientId) {
-    if (window.paypal) return Promise.resolve();
-    if (sdkPromise) return sdkPromise;
-    sdkPromise = new Promise((resolve, reject) => {
-      const script = document.createElement("script");
-      script.src = "https://www.paypal.com/sdk/js?client-id=" + encodeURIComponent(clientId) + "&vault=true&intent=subscription&components=buttons";
-      script.async = true;
-      script.onload = resolve;
-      script.onerror = () => reject(new Error("Couldn't load PayPal checkout. Please try again."));
-      document.head.appendChild(script);
-    });
-    return sdkPromise;
   }
 
   window.choosePlan = async function (plan) {
@@ -28,53 +13,68 @@
       return;
     }
     const planKey = plan + "_" + selectedPeriod();
-    const container = $("paypalCheckout");
     const message = $("planMsg");
+    const container = $("paypalCheckout");
     container.hidden = false;
-    container.textContent = "Preparing secure PayPal checkout…";
-    message.textContent = "";
+    container.textContent = "";
+    message.textContent = "Preparing secure PayPal checkout…";
     try {
-      const { data: sessionData } = await db.auth.getSession();
-      const token = sessionData.session?.access_token;
+      const { data } = await db.auth.getSession();
+      const token = data.session?.access_token;
       if (!token) throw new Error("Your session has expired. Please sign in again.");
-      const configResponse = await fetch("/api/paypal/config?plan=" + encodeURIComponent(planKey), {
-        headers: { Authorization: "Bearer " + token }
+      const response = await fetch("/api/paypal/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+        body: JSON.stringify({ plan: planKey })
       });
-      const checkout = await configResponse.json().catch(() => ({}));
-      if (!configResponse.ok) throw new Error(checkout.error || "PayPal checkout is not ready yet.");
-      await loadSdk(checkout.clientId);
-      container.textContent = "";
-      await window.paypal.Buttons({
-        style: { layout: "vertical", shape: "rect", label: "subscribe" },
-        createSubscription: (_data, actions) => actions.subscription.create({
-          plan_id: checkout.planId,
-          custom_id: checkout.userId
-        }),
-        onApprove: async data => {
-          message.textContent = "PayPal approved the subscription. Verifying it securely…";
-          const response = await fetch("/api/paypal/verify", {
-            method: "POST",
-            headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
-            body: JSON.stringify({ subscriptionID: data.subscriptionID, plan: planKey })
-          });
-          const result = await response.json().catch(() => ({}));
-          if (response.ok && result.active) {
-            message.textContent = "Your " + result.plan + " subscription is active. Refresh the page to use your plan.";
-          } else if (response.status === 202) {
-            message.textContent = result.message || "PayPal is confirming your subscription. Your access will update automatically.";
-          } else {
-            message.textContent = result.error || "We couldn't verify the subscription yet. Please contact support before trying again.";
-          }
-        },
-        onCancel: () => { message.textContent = "Checkout cancelled. No subscription was activated."; },
-        onError: error => {
-          console.error("PayPal checkout error:", error);
-          message.textContent = "PayPal checkout couldn't be completed. Please try again.";
-        }
-      }).render(container);
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.approveUrl) throw new Error(result.error || "PayPal checkout is not ready yet.");
+      message.textContent = "Opening PayPal securely. Complete the subscription approval there.";
+      window.location.assign(result.approveUrl);
     } catch (error) {
-      container.textContent = "";
-      message.textContent = error.message || "PayPal checkout is not ready yet.";
+      message.textContent = error.message || "PayPal checkout couldn't be started.";
     }
   };
+
+  async function handlePayPalReturn() {
+    const params = new URLSearchParams(window.location.search);
+    const subscriptionID = params.get("subscription_id");
+    const resultType = params.get("paypal");
+    if (!subscriptionID && !resultType) return;
+    window.history.replaceState({}, document.title, window.location.pathname);
+    $("planDialog").showModal();
+    if (resultType === "cancelled") {
+      $("planMsg").textContent = "Checkout cancelled. No subscription was activated.";
+      return;
+    }
+    if (!subscriptionID) {
+      $("planMsg").textContent = "PayPal returned without a subscription reference. Please contact support before trying again.";
+      return;
+    }
+    $("planMsg").textContent = "PayPal returned your subscription. Verifying it securely…";
+    try {
+      const { data } = await db.auth.getSession();
+      const token = data.session?.access_token;
+      if (!token) throw new Error("Please sign in again to verify your subscription.");
+      const response = await fetch("/api/paypal/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+        body: JSON.stringify({ subscriptionID })
+      });
+      const verification = await response.json().catch(() => ({}));
+      if (response.ok && verification.active) {
+        $("planMsg").textContent = "Your " + verification.plan + " subscription is active. Your account access has been updated.";
+        if (typeof refreshUsage === "function") await refreshUsage();
+      } else if (response.status === 202) {
+        $("planMsg").textContent = verification.message || "PayPal is still confirming your subscription. Access will update automatically.";
+      } else {
+        $("planMsg").textContent = verification.error || "We couldn't verify the subscription. Please contact support before paying again.";
+      }
+    } catch (error) {
+      $("planMsg").textContent = error.message || "We couldn't verify your PayPal subscription yet.";
+    }
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", handlePayPalReturn);
+  else handlePayPalReturn();
 })();
