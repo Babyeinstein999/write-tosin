@@ -40,7 +40,7 @@
 </div>
 <section class="panel"><h2 class="lab">Your plan</h2><p id="planTxt">Loading…</p><div class="bar2" aria-hidden="true"><i id="planBar"></i></div><p class="note" id="planNote"></p></section>
 <section class="panel"><h2 class="lab">Recent activity</h2><div id="recent">Loading…</div></section>
-<section class="panel"><h2 class="lab">Account</h2><dl class="acct"><dt>Email</dt><dd id="aMail"></dd><dt>Plan</dt><dd>Free (paid plans aren't open yet)</dd></dl>
+<section class="panel"><h2 class="lab">Account</h2><dl class="acct"><dt>Email</dt><dd id="aMail"></dd><dt>Plan</dt><dd id="aPlan">Loading…</dd></dl>
 <div class="row"><button type="button" id="out">Sign out</button><a class="btn" href="/contact.html">Request data deletion</a></div>
 <p class="note">Counts come from the rewrites saved to your account, so rewrites you made before History existed aren't included.</p></section>
 </div>
@@ -80,10 +80,15 @@ $("out").addEventListener("click", async () => { await db.auth.signOut(); locati
   try {
     const r = await fetch("/api/humanize", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + s.session.access_token }, body: JSON.stringify({ usageOnly: true }) });
     const d = await r.json();
-    if (d.usage && d.usage.limit == null) { $("planTxt").textContent = "Admin account: unlimited rewrites."; $("planBar").style.width = "0"; }
-    else if (d.usage) { $("planTxt").textContent = d.usage.used + " of " + d.usage.limit + " free rewrites used"; $("planBar").style.width = Math.min(100, d.usage.used / d.usage.limit * 100) + "%"; $("planNote").textContent = d.usage.used >= d.usage.limit ? "You've used your free rewrites. Paid plans aren't open yet." : ""; }
-    else $("planTxt").textContent = "Couldn't load your usage.";
-  } catch { $("planTxt").textContent = "Couldn't load your usage."; }
+    if (d.usage && d.usage.limit == null) {
+      const plan = d.usage.plan || "premium";
+      $("aPlan").textContent = plan === "admin" ? "Admin" : plan.charAt(0).toUpperCase() + plan.slice(1);
+      $("planTxt").textContent = plan === "admin" ? "Admin account." : "Your " + plan + " subscription is active.";
+      $("planBar").style.width = "0";
+    }
+    else if (d.usage) { $("aPlan").textContent = "Free"; $("planTxt").textContent = d.usage.used + " of " + d.usage.limit + " free rewrites used"; $("planBar").style.width = Math.min(100, d.usage.used / d.usage.limit * 100) + "%"; $("planNote").textContent = d.usage.used >= d.usage.limit ? "You've used your free rewrites. Paid plans aren't open yet." : ""; }
+    else { $("aPlan").textContent = "Unavailable"; $("planTxt").textContent = "Couldn't load your usage."; }
+  } catch { $("aPlan").textContent = "Unavailable"; $("planTxt").textContent = "Couldn't load your usage."; }
 })();
 </script>
 <script src="/theme-mode.js?v=1"></script>
