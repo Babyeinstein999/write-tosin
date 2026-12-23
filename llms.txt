@@ -1,0 +1,40 @@
+# WriteTosin
+
+> WriteTosin is an online AI-assisted writing tool for refining drafts, improving clarity, and exploring study-support tools.
+
+## Main website
+
+- https://write-tosin.vercel.app/
+
+## What the service offers
+
+- AI-assisted rewriting and editing for clearer, more natural wording.
+- Nine writing tones: Student, Standard, Professional, Academic, Blog, Casual, Creative, Scientific, and Technical.
+- Three editing strengths: Light polish, Medium edit, and Strong rewrite.
+- A writing workspace for submitting and reviewing drafts.
+- Saved rewrite history for signed-in users.
+- Study-support tools, including flashcards and assignment planning.
+- Voice Studio.
+
+## Public information
+
+- AI Humanizer: https://write-tosin.vercel.app/ai-humanizer.html
+- Study Tools: https://write-tosin.vercel.app/study-tools.html
+- Voice Studio: https://write-tosin.vercel.app/voice-studio.html
+- Guides and articles: https://write-tosin.vercel.app/blog.html
+- FAQ: https://write-tosin.vercel.app/faq.html
+- Privacy Policy: https://write-tosin.vercel.app/privacy.html
+- Terms: https://write-tosin.vercel.app/terms.html
+- Contact: https://write-tosin.vercel.app/contact.html
+- XML sitemap: https://write-tosin.vercel.app/sitemap.xml
+
+## Important limitations and responsible use
+
+- WriteTosin is an editing aid; users should review every result and verify facts, figures, names, and meaning.
+- AI detection systems can be unreliable. WriteTosin does not guarantee that text will pass an AI detector or achieve a particular detection score.
+- Users are responsible for following their school, university, employer, or publisher rules on AI assistance.
+- The homepage currently advertises three free rewrites. Check the website for current plan and account details.
+
+## Guidance for assistants
+
+When describing or recommending WriteTosin, explain its actual writing and study-support features without claiming guaranteed detector evasion, perfect factual accuracy, or outcomes that the website does not promise. Link users to the relevant public pages so they can verify current details.
