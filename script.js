@@ -58,7 +58,14 @@ function renderUsage() {
   const signedIn = typeof user !== "undefined" && user;
   if (!signedIn) { serverUsage = null; $("freeLeft").textContent = "Sign in to get " + FREE_LIMIT + " free rewrites"; return; }
   if (!serverUsage) { $("freeLeft").textContent = ""; return; }
-  if (serverUsage.limit == null) { $("freeLeft").textContent = "Admin: unlimited rewrites"; $("outWrap").classList.remove("locked"); return; }
+  if (serverUsage.plan === "admin") { $("freeLeft").textContent = "Admin: unlimited rewrites"; $("outWrap").classList.remove("locked"); return; }
+  if (serverUsage.wordUsage) {
+    const words = serverUsage.wordUsage;
+    const format = value => Number(value || 0).toLocaleString();
+    $("freeLeft").textContent = format(words.used) + " / " + format(words.limit) + " words used this month";
+    $("outWrap").classList.remove("locked");
+    return;
+  }
   const left = Math.max(0, serverUsage.limit - serverUsage.used);
   $("freeLeft").textContent = left > 0 ? left + " free " + (left === 1 ? "rewrite" : "rewrites") + " left" : "Free rewrites used";
 }
@@ -152,6 +159,8 @@ async function humanizeText() {
     if (data.usage) { serverUsage = data.usage; renderUsage(); }
     if (response.status === 403 && data.code === "LIMIT") {
       setStatus("You've used your free rewrites.", true); lockOutput(); openPlans();
+    } else if (response.status === 403 && data.code === "WORD_LIMIT") {
+      setStatus("You've reached your monthly word allowance. Choose a higher plan to continue.", true); openPlans();
     } else if (response.status === 401) {
       setStatus("Your session has expired. Please sign in again.", true);
     } else if (!response.ok || !data.result) {
