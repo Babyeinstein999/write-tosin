@@ -97,6 +97,23 @@ async function countUse(id) {
   if (Number.isNaN(n)) throw new Error("usage check failed");
   return n;
 }
+async function consumeWordUsage(id, wordCount = 0, action = "check") {
+  const r = await fetch(SB + "/rest/v1/rpc/consume_rewrite_words", {
+    method: "POST",
+    headers: {
+      apikey: process.env.SUPABASE_SECRET_KEY,
+      Authorization: "Bearer " + process.env.SUPABASE_SECRET_KEY,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ p_user_id: id, p_word_count: wordCount, p_action: action })
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error("paid word allowance check failed");
+  return Array.isArray(data) ? data[0] : data;
+}
+function countWords(value) {
+  return (value.match(/[\\p{L}\\p{N}]+(?:['’.-][\\p{L}\\p{N}]+)*/gu) || []).length;
+}
 async function logUse(id) {
   const r = await fetch(SB + "/rest/v1/usage_log", {
     method: "POST",
@@ -122,10 +139,24 @@ export default async function handler(req, res) {
 
   const admin = ADMINS.includes((user.email || "").toLowerCase());
   let used = 0;
+  let wordUsage = null;
+  let paid = false;
   if (!admin) {
-    try { used = await countUse(user.id); } catch (e) { console.log(e); return res.status(500).json({ error: "Couldn't check your usage. Try again." }); }
+    try {
+      wordUsage = await consumeWordUsage(user.id, 0, "check");
+      paid = !!wordUsage && wordUsage.plan !== "free";
+      if (!paid) used = await countUse(user.id);
+    } catch (e) {
+      console.log(e);
+      return res.status(500).json({ error: "Couldn't check your plan and usage. Try again." });
+    }
   }
-  const usage = () => ({ used, limit: admin ? null : FREE_LIMIT });
+  const usage = () => ({
+    used,
+    limit: admin || paid ? null : FREE_LIMIT,
+    plan: admin ? "admin" : paid ? wordUsage.plan : "free",
+    wordUsage: paid ? { used: wordUsage.used_words, limit: wordUsage.limit_words, periodStart: wordUsage.period_start } : null
+  });
 
   const { text, style, strength, usageOnly, voice } = req.body || {};
   if (usageOnly) return res.status(200).json({ usage: usage() });
@@ -133,8 +164,27 @@ export default async function handler(req, res) {
   if (typeof text !== "string" || !text.trim() || text.length > 5000) {
     return res.status(400).json({ error: "Enter 1 to 5000 characters." });
   }
-  if (!admin && used >= FREE_LIMIT) {
+  if (!admin && !paid && used >= FREE_LIMIT) {
     return res.status(403).json({ error: "You've used your free rewrites.", code: "LIMIT", usage: usage() });
+  }
+
+  const requestedWords = countWords(text);
+  let wordReservation = false;
+  if (!admin && paid) {
+    try {
+      wordUsage = await consumeWordUsage(user.id, requestedWords, "reserve");
+      if (!wordUsage?.allowed) {
+        return res.status(403).json({
+          error: "You've reached your monthly word allowance. Your allowance resets at the start of next month.",
+          code: "WORD_LIMIT",
+          usage: usage()
+        });
+      }
+      wordReservation = true;
+    } catch (e) {
+      console.log(e);
+      return res.status(503).json({ error: "Couldn't reserve your monthly word allowance. Please try again." });
+    }
   }
 
   const voiceTone = voice && ({Academic:"Academic",Professional:"Professional",Conversational:"Blog",Creative:"Creative",Concise:"Standard",Persuasive:"Professional"})[voice.preset];
@@ -193,14 +243,21 @@ ${firstPass}`;
       }
     }
 
-    if (!admin) {
+    if (!admin && !paid) {
       try { await logUse(user.id); used += 1; } catch (e) { console.log("Could not record usage.", e); }
+    }
+    if (wordReservation) {
+      wordUsage = await consumeWordUsage(user.id, 0, "check");
     }
 
     const out = { result: finalText, usage: usage() };
     if (missing.length) out.warning = "Check these numbers against your original: " + missing.join(", ") + ".";
     return res.status(200).json(out);
   } catch (error) {
+    if (wordReservation) {
+      try { await consumeWordUsage(user.id, requestedWords, "release"); }
+      catch (releaseError) { console.log("Could not release reserved word usage.", releaseError); }
+    }
     console.log(error);
     return res.status(500).json({ error: error.message || "Server error. Try again." });
   }
