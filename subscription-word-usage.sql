@@ -17,7 +17,8 @@ alter table public.rewrite_word_usage enable row level security;
 create or replace function public.consume_rewrite_words(
   p_user_id uuid,
   p_word_count integer default 0,
-  p_action text default 'check'
+  p_action text default 'check',
+  p_period_start date default null
 )
 returns table (
   allowed boolean,
@@ -44,7 +45,7 @@ begin
     update public.rewrite_word_usage u
       set used_words = greatest(0, u.used_words - p_word_count),
           updated_at = pg_catalog.now()
-      where u.user_id = p_user_id and u.period_start = current_period
+      where u.user_id = p_user_id and u.period_start = coalesce(p_period_start, current_period)
       returning u.used_words into current_use;
     return query select true, 'released'::text, coalesce(current_use, 0), 0, current_period;
     return;
@@ -102,5 +103,5 @@ begin
 end;
 $$;
 
-revoke all on function public.consume_rewrite_words(uuid, integer, text) from public, anon, authenticated;
-grant execute on function public.consume_rewrite_words(uuid, integer, text) to service_role;
+revoke all on function public.consume_rewrite_words(uuid, integer, text, date) from public, anon, authenticated;
+grant execute on function public.consume_rewrite_words(uuid, integer, text, date) to service_role;
