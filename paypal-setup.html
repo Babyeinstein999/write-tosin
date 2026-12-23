@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PayPal setup | WriteTosin</title>
+<link rel="stylesheet" href="/theme-ivory.css?v=2">
+<style>
+body{font-family:Inter,Arial,sans-serif;background:var(--bg,#f7f8fc);color:var(--text,#172554);margin:0;padding:28px 18px}
+main{max-width:760px;margin:0 auto}.panel{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:22px;margin:16px 0}
+button{padding:11px 16px;border:0;border-radius:9px;background:#3456d1;color:#fff;font-weight:700;cursor:pointer;margin:6px 8px 6px 0}
+button:disabled{opacity:.5;cursor:wait}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f5f9;padding:14px;border-radius:10px;color:#172554}
+small{color:#64748b}.warning{color:#92400e}
+</style>
+</head>
+<body>
+<main>
+<a href="/app.html">← Back to WriteTosin</a>
+<h1>PayPal Sandbox setup</h1>
+<p>This private setup page creates the six test subscription plans and registers a webhook for this Vercel Preview deployment. It does not enable live payments.</p>
+<section class="panel">
+<h2>1. Sign-in check</h2>
+<p id="session">Checking your WriteTosin sign-in…</p>
+<p><small>Sign in to WriteTosin first using the administrator account, then refresh this page.</small></p>
+</section>
+<section class="panel">
+<h2>2. Create Sandbox plans</h2>
+<p>Creates Starter, Plus and Pro monthly/yearly plans using the prices currently shown on WriteTosin.</p>
+<button id="createPlans" disabled>Create six Sandbox plans</button>
+<pre id="plansResult">No plans created yet.</pre>
+</section>
+<section class="panel">
+<h2>3. Register Sandbox webhook</h2>
+<p>Connects PayPal Sandbox events to this Preview deployment.</p>
+<button id="createWebhook" disabled>Register webhook</button>
+<pre id="webhookResult">No webhook registered yet.</pre>
+</section>
+<p class="warning">Do not share PayPal secrets. After setup, add the returned plan IDs and webhook ID to Vercel Preview and Development environment variables. Do not add Sandbox credentials to Production.</p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.js"></script>
+<script>
+const db=window.supabase.createClient("https://jrkmwncfequccpgjxgbu.supabase.co","sb_publishable_LhjF3PG4hAgRUsATxEt3ug_TQitCBGq");
+let token="";
+async function init(){
+ const {data}=await db.auth.getSession(); token=data.session?.access_token||"";
+ document.getElementById("session").textContent=token?"Signed in. Setup actions are available if this account is an administrator.":"Not signed in. Open the workspace, sign in, then return here.";
+ document.getElementById("createPlans").disabled=!token;
+ document.getElementById("createWebhook").disabled=!token;
+}
+async function run(action,target){
+ const button=action==="create-plans"?document.getElementById("createPlans"):document.getElementById("createWebhook");
+ const output=document.getElementById(target); button.disabled=true; output.textContent="Working…";
+ try{
+  const response=await fetch("/api/paypal/setup",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({action})});
+  const data=await response.json().catch(()=>({}));
+  output.textContent=JSON.stringify(data,null,2);
+ }catch(e){output.textContent=e.message||"Request failed."}
+ button.disabled=false;
+}
+document.getElementById("createPlans").addEventListener("click",()=>run("create-plans","plansResult"));
+document.getElementById("createWebhook").addEventListener("click",()=>run("create-webhook","webhookResult"));
+init();
+</script>
+</body>
+</html>

@@ -84,17 +84,18 @@
 <h2>Keep humanizing</h2><p class="auth-sub">You've used your 3 free rewrites. Pick a plan to continue.</p>
 <div class="seg"><button type="button" data-period="monthly" class="on" onclick="setPeriod('monthly')">Monthly</button><button type="button" data-period="yearly" onclick="setPeriod('yearly')">Yearly</button></div>
 <div class="plans">
-<article class="plan"><h3>Starter</h3><p><span class="price" data-monthly="6" data-yearly="5">$6</span> /mo</p><p><b>10,000 words / month</b></p><ul><li>All tones</li><li>Up to 5,000 characters</li><li>Email support</li></ul><button type="button" onclick="choosePlan()">Choose Starter</button></article>
-<article class="plan pop"><span class="badge">Most popular</span><h3>Plus</h3><p><span class="price" data-monthly="12" data-yearly="10">$12</span> /mo</p><p><b>25,000 words / month</b></p><ul><li>All tones</li><li>Up to 5,000 characters</li><li>Faster results</li></ul><button type="button" class="main" onclick="choosePlan()">Choose Plus</button></article>
-<article class="plan"><h3>Pro</h3><p><span class="price" data-monthly="24" data-yearly="19">$24</span> /mo</p><p><b>60,000 words / month</b></p><ul><li>All tones</li><li>Up to 5,000 characters</li><li>Priority support</li></ul><button type="button" onclick="choosePlan()">Choose Pro</button></article>
+<article class="plan"><h3>Starter</h3><p><span class="price" data-monthly="6" data-yearly="5">$6</span> /mo</p><p><b>10,000 words / month</b></p><ul><li>All tones</li><li>Up to 5,000 characters</li><li>Email support</li></ul><button type="button" onclick="choosePlan('starter')">Choose Starter</button></article>
+<article class="plan pop"><span class="badge">Most popular</span><h3>Plus</h3><p><span class="price" data-monthly="12" data-yearly="10">$12</span> /mo</p><p><b>25,000 words / month</b></p><ul><li>All tones</li><li>Up to 5,000 characters</li><li>Faster results</li></ul><button type="button" class="main" onclick="choosePlan('plus')">Choose Plus</button></article>
+<article class="plan"><h3>Pro</h3><p><span class="price" data-monthly="24" data-yearly="19">$24</span> /mo</p><p><b>60,000 words / month</b></p><ul><li>All tones</li><li>Up to 5,000 characters</li><li>Priority support</li></ul><button type="button" onclick="choosePlan('pro')">Choose Pro</button></article>
 </div>
-<p id="billNote" class="auth-sub" style="margin-top:16px">Billed monthly</p><p id="planMsg" role="status"></p>
+<div id="paypalCheckout" hidden style="max-width:420px;margin:18px auto 0"></div><p id="billNote" class="auth-sub" style="margin-top:16px">Billed monthly</p><p id="planMsg" role="status" aria-live="polite"></p>
 </dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.js"></script>
 <script src="auth.js"></script>
 <script src="script.js"></script>
 <script src="workspace.js"></script>
+<script src="paypal.js"></script>
 <script src="/theme-mode.js?v=1"></script>
 <script src="/analytics-consent.js?v=1"></script>
 </body>

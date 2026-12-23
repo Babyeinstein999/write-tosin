@@ -97,6 +97,17 @@ async function countUse(id) {
   if (Number.isNaN(n)) throw new Error("usage check failed");
   return n;
 }
+
+async function getActiveSubscription(id) {
+  const url = `${SB}/rest/v1/subscriptions?select=plan,status,current_period_end&user_id=eq.${encodeURIComponent(id)}&status=in.(active,trialing)&order=updated_at.desc&limit=1`;
+  const r = await fetch(url, { headers: { apikey: process.env.SUPABASE_SECRET_KEY, Authorization: "Bearer " + process.env.SUPABASE_SECRET_KEY } });
+  if (!r.ok) throw new Error("subscription check failed");
+  const rows = await r.json();
+  const sub = Array.isArray(rows) ? rows[0] : null;
+  if (!sub || !["starter", "plus", "pro", "premium"].includes(sub.plan)) return null;
+  if (sub.current_period_end && new Date(sub.current_period_end).getTime() <= Date.now()) return null;
+  return sub;
+}
 async function logUse(id) {
   const r = await fetch(SB + "/rest/v1/usage_log", {
     method: "POST",
@@ -121,11 +132,19 @@ export default async function handler(req, res) {
   if (!user) return res.status(401).json({ error: "Your session has expired. Please sign in again.", code: "AUTH" });
 
   const admin = ADMINS.includes((user.email || "").toLowerCase());
+  let subscription = null;
   let used = 0;
   if (!admin) {
-    try { used = await countUse(user.id); } catch (e) { console.log(e); return res.status(500).json({ error: "Couldn't check your usage. Try again." }); }
+    try {
+      subscription = await getActiveSubscription(user.id);
+      if (!subscription) used = await countUse(user.id);
+    } catch (e) {
+      console.log(e);
+      return res.status(500).json({ error: "Couldn't check your plan and usage. Try again." });
+    }
   }
-  const usage = () => ({ used, limit: admin ? null : FREE_LIMIT });
+  const premium = admin || !!subscription;
+  const usage = () => ({ used, limit: premium ? null : FREE_LIMIT, plan: admin ? "admin" : (subscription?.plan || "free") });
 
   const { text, style, strength, usageOnly, voice } = req.body || {};
   if (usageOnly) return res.status(200).json({ usage: usage() });
@@ -133,7 +152,7 @@ export default async function handler(req, res) {
   if (typeof text !== "string" || !text.trim() || text.length > 5000) {
     return res.status(400).json({ error: "Enter 1 to 5000 characters." });
   }
-  if (!admin && used >= FREE_LIMIT) {
+  if (!premium && used >= FREE_LIMIT) {
     return res.status(403).json({ error: "You've used your free rewrites.", code: "LIMIT", usage: usage() });
   }
 
@@ -193,7 +212,7 @@ ${firstPass}`;
       }
     }
 
-    if (!admin) {
+    if (!premium) {
       try { await logUse(user.id); used += 1; } catch (e) { console.log("Could not record usage.", e); }
     }
 
