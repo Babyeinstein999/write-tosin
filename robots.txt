@@ -1,4 +1,20 @@
+# Public pages may be discovered by search engines and AI search assistants.
+
 User-agent: *
+Allow: /
+
+# OpenAI: allow ChatGPT Search discovery and user-requested page retrieval.
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+# Anthropic: allow Claude Search discovery and user-requested page retrieval.
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
 Allow: /
 
 Sitemap: https://write-tosin.vercel.app/sitemap.xml
