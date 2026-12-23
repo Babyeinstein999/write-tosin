@@ -112,7 +112,7 @@ async function consumeWordUsage(id, wordCount = 0, action = "check") {
   return Array.isArray(data) ? data[0] : data;
 }
 function countWords(value) {
-  return (value.match(/[\\p{L}\\p{N}]+(?:['’.-][\\p{L}\\p{N}]+)*/gu) || []).length;
+  return (value.match(/[\p{L}\p{N}]+(?:['’.-][\p{L}\p{N}]+)*/gu) || []).length;
 }
 async function logUse(id) {
   const r = await fetch(SB + "/rest/v1/usage_log", {
@@ -246,10 +246,6 @@ ${firstPass}`;
     if (!admin && !paid) {
       try { await logUse(user.id); used += 1; } catch (e) { console.log("Could not record usage.", e); }
     }
-    if (wordReservation) {
-      wordUsage = await consumeWordUsage(user.id, 0, "check");
-    }
-
     const out = { result: finalText, usage: usage() };
     if (missing.length) out.warning = "Check these numbers against your original: " + missing.join(", ") + ".";
     return res.status(200).json(out);
