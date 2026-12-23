@@ -16,7 +16,7 @@
     "#wt-accept{background:var(--btn,#3456d1);border-color:var(--btn,#3456d1);color:#fff}",
     "#wt-reject{background:transparent;color:var(--text,#172554)}",
     "#wt-cookie-settings{position:fixed;z-index:99998;right:16px;bottom:16px;background:var(--panel,#fff);color:var(--text,#172554);box-shadow:0 4px 18px rgba(15,23,42,.12)}",
-    "@media(max-width:520px){#wt-consent-banner{left:10px;right:10px;bottom:10px;padding:16px}.wt-consent-actions button{flex:1}#wt-cookie-settings{right:10px;bottom:10px}}"
+    "@media(max-width:520px){#wt-consent-banner{left:10px;right:10px;bottom:10px;padding:16px}.wt-consent-actions button{flex:1}#wt-cookie-settings{right:10px;bottom:72px}}"
   ].join("");
   document.head.appendChild(style);
 
