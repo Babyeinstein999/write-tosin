@@ -97,7 +97,7 @@ async function countUse(id) {
   if (Number.isNaN(n)) throw new Error("usage check failed");
   return n;
 }
-async function consumeWordUsage(id, wordCount = 0, action = "check") {
+async function consumeWordUsage(id, wordCount = 0, action = "check", periodStart = null) {
   const r = await fetch(SB + "/rest/v1/rpc/consume_rewrite_words", {
     method: "POST",
     headers: {
@@ -105,7 +105,7 @@ async function consumeWordUsage(id, wordCount = 0, action = "check") {
       Authorization: "Bearer " + process.env.SUPABASE_SECRET_KEY,
       "Content-Type": "application/json"
     },
-    body: JSON.stringify({ p_user_id: id, p_word_count: wordCount, p_action: action })
+    body: JSON.stringify({ p_user_id: id, p_word_count: wordCount, p_action: action, p_period_start: periodStart })
   });
   const data = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error("paid word allowance check failed");
@@ -251,7 +251,7 @@ ${firstPass}`;
     return res.status(200).json(out);
   } catch (error) {
     if (wordReservation) {
-      try { await consumeWordUsage(user.id, requestedWords, "release"); }
+      try { await consumeWordUsage(user.id, requestedWords, "release", wordUsage?.period_start); }
       catch (releaseError) { console.log("Could not release reserved word usage.", releaseError); }
     }
     console.log(error);
