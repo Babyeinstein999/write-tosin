@@ -84,3 +84,67 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:center;margi
 #diffOut del{opacity:.7;text-decoration:line-through}
 .row.tools{margin-top:10px}
 #origCount+button{margin-top:6px}
+
+
+/* Account menu and profile */
+.profile-trigger{padding:4px 10px 4px 5px;gap:8px;border-radius:999px;min-width:0;max-width:190px}
+.profile-trigger[hidden]{display:none}
+.avatar-mark{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:var(--btn);color:#fff;font-weight:700}
+.avatar-mark img,.profile-preview img{width:100%;height:100%;object-fit:cover;display:block}
+.profile-trigger #userName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:130px}
+.profile-dialog{width:min(460px,calc(100vw - 28px));padding:28px}
+.profile-heading{display:flex;align-items:center;gap:14px;margin:4px 0 22px}
+.profile-heading h2{text-align:left;margin:0}
+.profile-heading .auth-sub{text-align:left;margin:4px 0 0}
+.profile-preview{width:64px;height:64px;flex:0 0 64px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--btn);color:white;font-size:24px;font-weight:700}
+#profileForm{display:grid;gap:13px}
+#profileForm label{display:grid;gap:6px;font-size:14px;font-weight:600}
+#profileForm input{width:100%;min-width:0}
+#profileForm input[type=file]{font-size:13px;padding:9px}
+.profile-hint{font-size:12px;color:var(--text);font-weight:400}
+#profileMsg{margin:0;min-height:1.3em;text-align:center;font-size:14px;color:var(--accent)}
+.profile-actions{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:16px}
+.profile-actions button{font-size:13px;padding:8px 11px}
+@media(max-width:720px){
+ .top .in{gap:8px;padding:0 12px}
+ .top nav{gap:6px;min-width:0}
+ .profile-trigger{padding:3px;max-width:44px;border:0;background:transparent}
+ .profile-trigger #userName{display:none}
+ #authBtn{padding:8px 11px;font-size:13px}
+}
+
+/* Account dropdown navigation */
+.top nav.main-nav{position:relative;gap:clamp(8px,1.3vw,16px)}
+.profile-trigger{width:40px;height:40px;min-width:40px;padding:3px;border-radius:50%;border:1px solid var(--line);background:var(--panel)}
+.profile-trigger[hidden],.profile-menu[hidden]{display:none}
+.profile-trigger .avatar-mark{width:32px;height:32px;flex-basis:32px}
+.profile-menu{position:absolute;right:0;top:calc(100% + 12px);z-index:30;width:min(310px,calc(100vw - 24px));padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--panel);box-shadow:0 18px 48px #0b1f5c24;color:var(--ink)}
+.menu-account{display:flex;align-items:center;gap:11px;padding:4px 4px 13px;border-bottom:1px solid var(--line)}
+.menu-avatar{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:var(--btn);color:#fff;font-weight:700}
+.menu-avatar img{width:100%;height:100%;object-fit:cover}
+.menu-account-copy{display:grid;min-width:0;gap:2px}.menu-account-copy strong,.menu-account-copy span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.menu-account-copy span{font-size:12px;color:var(--text)}
+.menu-plan{display:grid;gap:2px;padding:12px 4px;border-bottom:1px solid var(--line)}.menu-plan strong{font-size:14px}.menu-plan span{font-size:12px;color:var(--text)}
+.menu-links{display:grid;gap:3px;padding:9px 0}
+.menu-links button,.menu-links a,.menu-signout{width:100%;justify-content:flex-start;text-align:left;padding:9px 10px;border:0;border-radius:9px;background:transparent;color:var(--ink);font-size:14px;text-decoration:none}
+.menu-links button:hover,.menu-links a:hover,.menu-signout:hover{background:var(--tint)}
+.menu-signout{border-top:1px solid var(--line);border-radius:0 0 9px 9px;color:var(--err);padding-top:12px}
+@media(max-width:720px){
+ .top .in{height:auto;min-height:60px;flex-wrap:wrap;padding:8px 12px}
+ .top nav.main-nav{gap:4px;flex:1;justify-content:flex-end;flex-wrap:nowrap}
+ .top nav.main-nav>a{display:none}
+ .profile-trigger{width:38px;height:38px;min-width:38px}
+ #authBtn{padding:8px 11px;font-size:13px}
+ .profile-menu{right:0;top:calc(100% + 8px)}
+}
+
+.mobile-nav-toggle,.mobile-nav-menu{display:none}
+@media(max-width:720px){
+ .mobile-nav-toggle{display:inline-flex;padding:8px 11px;font-size:13px}
+ .top nav.main-nav>a{display:none}
+ .mobile-nav-menu:not([hidden]){display:grid;position:absolute;left:12px;right:12px;top:calc(100% + 8px);z-index:31;padding:8px;border:1px solid var(--line);border-radius:14px;background:var(--panel);box-shadow:0 18px 48px #0b1f5c24}
+ .mobile-nav-menu a{display:block;padding:9px 11px;border-radius:9px;color:var(--ink);text-decoration:none;font-size:14px}
+ .mobile-nav-menu a:hover{background:var(--tint)}
+}
+
+/* Ensure the auth button obeys the hidden state after sign-in. */
+#authBtn[hidden]{display:none!important}

@@ -58,7 +58,7 @@ function renderUsage() {
   const signedIn = typeof user !== "undefined" && user;
   if (!signedIn) { serverUsage = null; $("freeLeft").textContent = "Sign in to get " + FREE_LIMIT + " free rewrites"; return; }
   if (!serverUsage) { $("freeLeft").textContent = ""; return; }
-  if (serverUsage.limit == null) { $("freeLeft").textContent = "Admin: unlimited rewrites"; $("outWrap").classList.remove("locked"); return; }
+  if (serverUsage.limit == null) { $("freeLeft").textContent = serverUsage.plan === "admin" ? "Admin: unlimited rewrites" : (String(serverUsage.plan || "Premium").toUpperCase() + " plan active"); $("outWrap").classList.remove("locked"); return; }
   const left = Math.max(0, serverUsage.limit - serverUsage.used);
   $("freeLeft").textContent = left > 0 ? left + " free " + (left === 1 ? "rewrite" : "rewrites") + " left" : "Free rewrites used";
 }

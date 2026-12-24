@@ -20,7 +20,7 @@
 .act{padding:12px 0;border-bottom:1px solid var(--line)}.act:last-child{border:0}.act p{margin:0}.act .t{font-weight:700;color:var(--ink)}.act .m{font-size:13px}
 .acct dt{font-size:13px;color:var(--text)}.acct dd{margin:0 0 12px;color:var(--ink);font-weight:600;overflow-wrap:anywhere}
 @media (max-width:820px){.shell{grid-template-columns:1fr}.side{position:static;flex-direction:row;flex-wrap:wrap}}
-</style>
+.plan-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:26px 0 16px}.plan-heading h3{margin:0;color:var(--ink);font-size:20px}.plan-heading p{margin:6px 0 0;color:var(--text);font-size:14px}.plan-period{display:flex;gap:4px;padding:4px;background:var(--tint);border-radius:12px;flex-shrink:0}.period-btn{border:0;background:transparent;padding:9px 13px;border-radius:9px;color:var(--text);font-weight:700;cursor:pointer}.period-btn.active{background:var(--panel);color:var(--ink)}.plan-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.plan-card{position:relative;border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--panel);display:flex;flex-direction:column;min-width:0}.plan-card h3{margin:0 0 10px;color:var(--ink);font-size:19px}.plan-price{margin:0;color:var(--ink)}.plan-price strong{font:800 30px/1.1 var(--serif)}.plan-price span{font-size:13px;color:var(--text)}.plan-words{font-weight:700;color:var(--ink);font-size:14px;margin:12px 0}.plan-card ul{padding-left:19px;margin:0 0 20px;color:var(--text);font-size:14px;line-height:1.7;flex:1}.plan-card button{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px;background:var(--panel);color:var(--ink);font-weight:700;cursor:pointer}.plan-card button.primary{background:var(--btn);border-color:var(--btn);color:white}.plan-card.featured{border-color:var(--btn)}.plan-tag{position:absolute;right:14px;top:14px;background:var(--tint);color:var(--ink);border-radius:20px;padding:5px 8px;font-size:11px;font-weight:700}.plan-card.featured h3{padding-right:90px}@media(max-width:820px){.plan-grid{grid-template-columns:1fr}.plan-heading{align-items:flex-start;flex-direction:column}}</style>
 <script>try{const saved=localStorage.getItem("writetosin-theme");document.documentElement.setAttribute("data-theme",saved==="light"||saved==="dark"?saved:(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))}catch{document.documentElement.setAttribute("data-theme",matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}</script><link rel="stylesheet" href="/theme-ivory.css?v=2">
 </head>
 <body>
@@ -32,15 +32,21 @@
 <div id="gate" class="panel" hidden><h2 class="lab">Sign in to see your dashboard</h2><p>Your numbers come from your saved rewrites.</p><a class="btn main" href="/app.html">Go to sign in</a></div>
 <div id="board" hidden>
 <div class="welcome"><h1 id="hi">Welcome back</h1><a class="btn main lg" href="/app.html">Start writing</a></div>
-<div class="cards">
+<div class="cards" id="usage">
 <div class="kpi"><b id="kTotal">0</b><span>Saved rewrites</span></div>
 <div class="kpi"><b id="kWeek">0</b><span>In the last 7 days</span></div>
 <div class="kpi"><b id="kWords">0</b><span>Words rewritten</span></div>
 <div class="kpi"><b id="kTone">None yet</b><span>Most-used tone</span></div>
 </div>
-<section class="panel"><h2 class="lab">Your plan</h2><p id="planTxt">Loading…</p><div class="bar2" aria-hidden="true"><i id="planBar"></i></div><p class="note" id="planNote"></p></section>
+<section class="panel" id="plan"><h2 class="lab">My Plan</h2><p id="planTxt">Loading your current plan…</p><div class="bar2" aria-hidden="true"><i id="planBar"></i></div><p class="note" id="planNote"></p>
+<div class="plan-heading"><div><h3>Choose your WriteTosin plan</h3><p>Compare the paid plans and choose the level that suits your writing.</p></div><div class="plan-period"><button type="button" class="period-btn active" data-period="monthly" onclick="setPlanPeriod('monthly')">Monthly</button><button type="button" class="period-btn" data-period="yearly" onclick="setPlanPeriod('yearly')">Yearly</button></div></div>
+<div class="plan-grid">
+<article class="plan-card"><h3>Starter</h3><p class="plan-price"><strong data-monthly="$6" data-yearly="$60">$6</strong><span data-monthly-label="/ month" data-yearly-label="/ year">/ month</span></p><p class="plan-words">10,000 words / month</p><ul><li>All writing tones</li><li>Up to 5,000 characters per rewrite</li><li>Email support</li></ul><button type="button" onclick="startPlanCheckout('starter')">Choose Starter</button></article>
+<article class="plan-card featured"><span class="plan-tag">Most popular</span><h3>Plus</h3><p class="plan-price"><strong data-monthly="$12" data-yearly="$120">$12</strong><span data-monthly-label="/ month" data-yearly-label="/ year">/ month</span></p><p class="plan-words">25,000 words / month</p><ul><li>All writing tones</li><li>Up to 5,000 characters per rewrite</li><li>Faster results</li></ul><button type="button" class="primary" onclick="startPlanCheckout('plus')">Choose Plus</button></article>
+<article class="plan-card"><h3>Pro</h3><p class="plan-price"><strong data-monthly="$24" data-yearly="$228">$24</strong><span data-monthly-label="/ month" data-yearly-label="/ year">/ month</span></p><p class="plan-words">60,000 words / month</p><ul><li>All writing tones</li><li>Up to 5,000 characters per rewrite</li><li>Priority support</li></ul><button type="button" onclick="startPlanCheckout('pro')">Choose Pro</button></article>
+</div><p class="note">Prices shown in USD. Yearly plans are billed once per year. PayPal checkout is available when the payment plans are configured.</p><p id="planCheckoutMsg" role="status" aria-live="polite"></p></section>
 <section class="panel"><h2 class="lab">Recent activity</h2><div id="recent">Loading…</div></section>
-<section class="panel"><h2 class="lab">Account</h2><dl class="acct"><dt>Email</dt><dd id="aMail"></dd><dt>Plan</dt><dd>Free (paid plans aren't open yet)</dd></dl>
+<section class="panel"><h2 class="lab">Account</h2><dl class="acct"><dt>Email</dt><dd id="aMail"></dd><dt>Plan</dt><dd id="aPlan">Loading…</dd></dl>
 <div class="row"><button type="button" id="out">Sign out</button><a class="btn" href="/contact.html">Request data deletion</a></div>
 <p class="note">Counts come from the rewrites saved to your account, so rewrites you made before History existed aren't included.</p></section>
 </div>
@@ -50,6 +56,10 @@
 <script>
 const db = window.supabase.createClient("https://jrkmwncfequccpgjxgbu.supabase.co", "sb_publishable_LhjF3PG4hAgRUsATxEt3ug_TQitCBGq");
 const $ = id => document.getElementById(id);
+let selectedPlanPeriod="monthly";
+function setPlanPeriod(period){selectedPlanPeriod=period;document.querySelectorAll(".period-btn").forEach(b=>b.classList.toggle("active",b.dataset.period===period));document.querySelectorAll(".plan-price strong").forEach(e=>e.textContent=e.dataset[period]);document.querySelectorAll(".plan-price span").forEach(e=>e.textContent=e.dataset[period+"Label"]);}
+async function startPlanCheckout(plan){const out=$("planCheckoutMsg");out.textContent="Preparing secure PayPal checkout…";document.querySelectorAll(".plan-card button").forEach(b=>b.disabled=true);try{const {data}=await db.auth.getSession();const token=data.session?.access_token;if(!token)throw new Error("Please sign in before choosing a plan.");const r=await fetch("/api/paypal/create",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({plan:plan+"_"+selectedPlanPeriod})});const d=await r.json().catch(()=>({}));if(!r.ok||!d.approveUrl)throw new Error(d.error||"PayPal checkout is not available yet.");out.textContent="Opening secure PayPal checkout…";window.location.assign(d.approveUrl);}catch(e){out.textContent=e.message||"Could not start checkout.";document.querySelectorAll(".plan-card button").forEach(b=>b.disabled=false);}}
+
 const words = t => (t.trim().match(/\S+/g) || []).length;
 $("out").addEventListener("click", async () => { await db.auth.signOut(); location.href = "/"; });
 (async () => {
@@ -80,10 +90,15 @@ $("out").addEventListener("click", async () => { await db.auth.signOut(); locati
   try {
     const r = await fetch("/api/humanize", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + s.session.access_token }, body: JSON.stringify({ usageOnly: true }) });
     const d = await r.json();
-    if (d.usage && d.usage.limit == null) { $("planTxt").textContent = "Admin account: unlimited rewrites."; $("planBar").style.width = "0"; }
-    else if (d.usage) { $("planTxt").textContent = d.usage.used + " of " + d.usage.limit + " free rewrites used"; $("planBar").style.width = Math.min(100, d.usage.used / d.usage.limit * 100) + "%"; $("planNote").textContent = d.usage.used >= d.usage.limit ? "You've used your free rewrites. Paid plans aren't open yet." : ""; }
-    else $("planTxt").textContent = "Couldn't load your usage.";
-  } catch { $("planTxt").textContent = "Couldn't load your usage."; }
+    if (d.usage && d.usage.limit == null) {
+      const plan = d.usage.plan || "premium";
+      $("aPlan").textContent = plan === "admin" ? "Admin" : plan.charAt(0).toUpperCase() + plan.slice(1);
+      $("planTxt").textContent = plan === "admin" ? "Admin account." : "Your " + plan + " subscription is active.";
+      $("planBar").style.width = "0";
+    }
+    else if (d.usage) { $("aPlan").textContent = "Free"; $("planTxt").textContent = d.usage.used + " of " + d.usage.limit + " free rewrites used"; $("planBar").style.width = Math.min(100, d.usage.used / d.usage.limit * 100) + "%"; $("planNote").textContent = d.usage.used >= d.usage.limit ? "You've used your free rewrites. Choose a plan below to continue when checkout is enabled." : ""; }
+    else { $("aPlan").textContent = "Unavailable"; $("planTxt").textContent = "Couldn't load your usage."; }
+  } catch { $("aPlan").textContent = "Unavailable"; $("planTxt").textContent = "Couldn't load your usage."; }
 })();
 </script>
 <script src="/theme-mode.js?v=1"></script>

@@ -6,16 +6,23 @@
 <meta name="description" content="Paste a draft, choose a tone and editing strength, and get a clearer rewrite with WriteTosin.">
 <meta name="robots" content="noindex,follow">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Source+Serif+4:wght@700;800&display=swap">
-<link rel="stylesheet" href="app.css?v=1">
+<link rel="stylesheet" href="app.css?v=4">
 <script>try{const saved=localStorage.getItem("writetosin-theme");document.documentElement.setAttribute("data-theme",saved==="light"||saved==="dark"?saved:(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))}catch{document.documentElement.setAttribute("data-theme",matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}</script><link rel="stylesheet" href="/theme-ivory.css?v=2">
 </head>
 <body>
 <a class="skip" href="#workspace">Skip to workspace</a>
 <header class="top"><div class="in">
 <a class="brand" href="/">Write<em>Tosin</em></a>
-<nav aria-label="Main"><a href="/">Home</a><a href="/voice-studio.html">Voice Studio</a><a href="/study-tools.html">Study Tools</a><a href="/blog.html">Guides</a>
-<button type="button" id="histBtn" hidden onclick="openHistory()">History</button>
-<span id="userBadge" hidden><span id="avatar"></span><span id="userName"></span></span>
+<nav aria-label="Main" class="main-nav"><a href="/">Home</a><a href="/app.html" aria-current="page">Writing Studio</a><a href="/voice-studio.html">Voice Studio</a><a href="/study-tools.html">Study Tools</a><a href="/blog.html">Guides</a>
+<button type="button" id="mobileNavToggle" class="mobile-nav-toggle" aria-expanded="false" aria-controls="mobileNavMenu">Menu</button>
+<div id="mobileNavMenu" class="mobile-nav-menu" hidden><a href="/">Home</a><a href="/app.html">Writing Studio</a><a href="/voice-studio.html">Voice Studio</a><a href="/study-tools.html">Study Tools</a><a href="/blog.html">Guides</a></div>
+<button type="button" id="profileBtn" class="profile-trigger" hidden aria-haspopup="true" aria-expanded="false" aria-controls="profileMenu" aria-label="Open your profile"><span id="avatar" class="avatar-mark">T</span></button>
+<div id="profileMenu" class="profile-menu" hidden>
+<div class="menu-account"><span class="menu-avatar" id="menuAvatar">T</span><div class="menu-account-copy"><strong id="menuName">Your account</strong><span id="menuEmail"></span></div></div>
+<div class="menu-plan"><strong id="menuPlan">Account plan</strong><span id="menuUsage">Usage details load when available</span></div>
+<div class="menu-links"><button type="button" id="menuMyProfile">My Profile</button><a href="/dashboard.html#plan">My Plan</a><a href="/dashboard.html#usage">Usage</a><button type="button" id="menuHistory">History</button><button type="button" id="menuSettings">Settings · Appearance</button></div>
+<button type="button" id="menuSignOut" class="menu-signout">Sign out</button>
+</div>
 <button type="button" id="authBtn">Sign up</button></nav>
 </div></header>
 
@@ -72,6 +79,19 @@
 <p class="auth-foot"><span id="authSwitchText">Already have an account? </span><button type="button" id="authSwitch">Sign in</button></p>
 </dialog>
 
+<dialog id="profileDialog" class="profile-dialog">
+<button type="button" class="x" id="profileClose" aria-label="Close">×</button>
+<div class="profile-heading"><div id="profilePreview" class="profile-preview" aria-hidden="true">T</div><div><h2>Your profile</h2><p class="auth-sub">Manage your account details and photo.</p><p id="profileEmail" class="profile-email"></p></div></div>
+<form id="profileForm">
+<label>First name<input id="profileFirst" autocomplete="given-name" maxlength="60"></label>
+<label>Last name<input id="profileLast" autocomplete="family-name" maxlength="60"></label>
+<label>Profile photo<input id="profilePhoto" type="file" accept="image/png,image/jpeg,image/webp"><span class="profile-hint">JPG, PNG or WebP · maximum 2 MB</span></label>
+<p id="profileMsg" role="status" aria-live="polite"></p>
+<button type="submit" id="profileSave" class="main">Save changes</button>
+</form>
+<div class="profile-actions"><button type="button" id="removePhoto">Remove custom photo</button></div>
+</dialog>
+
 <dialog id="histDialog">
 <button type="button" class="x" aria-label="Close" onclick="document.getElementById('histDialog').close()">×</button>
 <h2>Your history</h2><p class="auth-sub">Your most recent rewrites, saved to your account.</p>
@@ -84,17 +104,18 @@
 <h2>Keep humanizing</h2><p class="auth-sub">You've used your 3 free rewrites. Pick a plan to continue.</p>
 <div class="seg"><button type="button" data-period="monthly" class="on" onclick="setPeriod('monthly')">Monthly</button><button type="button" data-period="yearly" onclick="setPeriod('yearly')">Yearly</button></div>
 <div class="plans">
-<article class="plan"><h3>Starter</h3><p><span class="price" data-monthly="6" data-yearly="5">$6</span> /mo</p><p><b>10,000 words / month</b></p><ul><li>All tones</li><li>Up to 5,000 characters</li><li>Email support</li></ul><button type="button" onclick="choosePlan()">Choose Starter</button></article>
-<article class="plan pop"><span class="badge">Most popular</span><h3>Plus</h3><p><span class="price" data-monthly="12" data-yearly="10">$12</span> /mo</p><p><b>25,000 words / month</b></p><ul><li>All tones</li><li>Up to 5,000 characters</li><li>Faster results</li></ul><button type="button" class="main" onclick="choosePlan()">Choose Plus</button></article>
-<article class="plan"><h3>Pro</h3><p><span class="price" data-monthly="24" data-yearly="19">$24</span> /mo</p><p><b>60,000 words / month</b></p><ul><li>All tones</li><li>Up to 5,000 characters</li><li>Priority support</li></ul><button type="button" onclick="choosePlan()">Choose Pro</button></article>
+<article class="plan"><h3>Starter</h3><p><span class="price" data-monthly="6" data-yearly="5">$6</span> /mo</p><p><b>10,000 words / month</b></p><ul><li>All tones</li><li>Up to 5,000 characters</li><li>Email support</li></ul><button type="button" onclick="choosePlan('starter')">Choose Starter</button></article>
+<article class="plan pop"><span class="badge">Most popular</span><h3>Plus</h3><p><span class="price" data-monthly="12" data-yearly="10">$12</span> /mo</p><p><b>25,000 words / month</b></p><ul><li>All tones</li><li>Up to 5,000 characters</li><li>Faster results</li></ul><button type="button" class="main" onclick="choosePlan('plus')">Choose Plus</button></article>
+<article class="plan"><h3>Pro</h3><p><span class="price" data-monthly="24" data-yearly="19">$24</span> /mo</p><p><b>60,000 words / month</b></p><ul><li>All tones</li><li>Up to 5,000 characters</li><li>Priority support</li></ul><button type="button" onclick="choosePlan('pro')">Choose Pro</button></article>
 </div>
-<p id="billNote" class="auth-sub" style="margin-top:16px">Billed monthly</p><p id="planMsg" role="status"></p>
+<div id="paypalCheckout" hidden style="max-width:420px;margin:18px auto 0"></div><p id="billNote" class="auth-sub" style="margin-top:16px">Billed monthly</p><p id="planMsg" role="status" aria-live="polite"></p>
 </dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.js"></script>
 <script src="auth.js"></script>
 <script src="script.js"></script>
 <script src="workspace.js"></script>
+<script src="paypal.js"></script>
 <script src="/theme-mode.js?v=1"></script>
 <script src="/analytics-consent.js?v=1"></script>
 </body>
