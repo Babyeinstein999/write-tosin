@@ -14,7 +14,7 @@
 <a class="brand" href="/">Write<em>Tosin</em></a>
 <nav aria-label="Main"><a href="/">Home</a><a href="/voice-studio.html">Voice Studio</a><a href="/study-tools.html">Study Tools</a><a href="/blog.html">Guides</a>
 <button type="button" id="histBtn" hidden onclick="openHistory()">History</button>
-<span id="userBadge" hidden><span id="avatar"></span><span id="userName"></span></span>
+<button type="button" id="profileBtn" class="profile-trigger" hidden aria-haspopup="dialog" aria-controls="profileDialog" aria-label="Open your profile"><span id="avatar" class="avatar-mark"></span><span id="userName"></span></button>
 <button type="button" id="authBtn">Sign up</button></nav>
 </div></header>
 
@@ -69,6 +69,19 @@
 <button type="submit" id="authSubmit" class="main">Create an account</button>
 </form>
 <p class="auth-foot"><span id="authSwitchText">Already have an account? </span><button type="button" id="authSwitch">Sign in</button></p>
+</dialog>
+
+<dialog id="profileDialog" class="profile-dialog">
+<button type="button" class="x" id="profileClose" aria-label="Close">×</button>
+<div class="profile-heading"><div id="profilePreview" class="profile-preview" aria-hidden="true">T</div><div><h2>Your profile</h2><p class="auth-sub">Manage your account details and photo.</p></div></div>
+<form id="profileForm">
+<label>First name<input id="profileFirst" autocomplete="given-name" maxlength="60"></label>
+<label>Last name<input id="profileLast" autocomplete="family-name" maxlength="60"></label>
+<label>Profile photo<input id="profilePhoto" type="file" accept="image/png,image/jpeg,image/webp"><span class="profile-hint">JPG, PNG or WebP · maximum 2 MB</span></label>
+<p id="profileMsg" role="status" aria-live="polite"></p>
+<button type="submit" id="profileSave" class="main">Save changes</button>
+</form>
+<div class="profile-actions"><button type="button" id="removePhoto">Remove custom photo</button><button type="button" id="profileSignOut">Sign out</button></div>
 </dialog>
 
 <dialog id="histDialog">
