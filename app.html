@@ -12,9 +12,14 @@
 <a class="skip" href="#workspace">Skip to workspace</a>
 <header class="top"><div class="in">
 <a class="brand" href="/">Write<em>Tosin</em></a>
-<nav aria-label="Main"><a href="/">Home</a><a href="/voice-studio.html">Voice Studio</a><a href="/study-tools.html">Study Tools</a><a href="/blog.html">Guides</a>
-<button type="button" id="histBtn" hidden onclick="openHistory()">History</button>
-<button type="button" id="profileBtn" class="profile-trigger" hidden aria-haspopup="dialog" aria-controls="profileDialog" aria-label="Open your profile"><span id="avatar" class="avatar-mark"></span><span id="userName"></span></button>
+<nav aria-label="Main" class="main-nav"><a href="/">Home</a><a href="/app.html" aria-current="page">Writing Studio</a><a href="/voice-studio.html">Voice Studio</a><a href="/study-tools.html">Study Tools</a><a href="/blog.html">Guides</a>
+<button type="button" id="profileBtn" class="profile-trigger" hidden aria-haspopup="true" aria-expanded="false" aria-controls="profileMenu" aria-label="Open your profile"><span id="avatar" class="avatar-mark">T</span></button>
+<div id="profileMenu" class="profile-menu" hidden>
+<div class="menu-account"><span class="menu-avatar" id="menuAvatar">T</span><div class="menu-account-copy"><strong id="menuName">Your account</strong><span id="menuEmail"></span></div></div>
+<div class="menu-plan"><strong id="menuPlan">Account plan</strong><span id="menuUsage">Usage details load when available</span></div>
+<div class="menu-links"><button type="button" id="menuMyProfile">My Profile</button><button type="button" id="menuMyPlan">My Plan</button><a href="/dashboard.html">Usage</a><button type="button" id="menuHistory">History</button><button type="button" id="menuSettings">Settings · Appearance</button></div>
+<button type="button" id="menuSignOut" class="menu-signout">Sign out</button>
+</div>
 <button type="button" id="authBtn">Sign up</button></nav>
 </div></header>
 
@@ -81,7 +86,7 @@
 <p id="profileMsg" role="status" aria-live="polite"></p>
 <button type="submit" id="profileSave" class="main">Save changes</button>
 </form>
-<div class="profile-actions"><button type="button" id="removePhoto">Remove custom photo</button><button type="button" id="profileSignOut">Sign out</button></div>
+<div class="profile-actions"><button type="button" id="removePhoto">Remove custom photo</button></div>
 </dialog>
 
 <dialog id="histDialog">
