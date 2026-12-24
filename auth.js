@@ -79,7 +79,7 @@ profileBtn.addEventListener("click", () => {
   profileBtn.setAttribute("aria-expanded", String(opening));
 });
 document.getElementById("menuMyProfile").addEventListener("click", () => { profileMenu.hidden = true; profileBtn.setAttribute("aria-expanded", "false"); profileDlg.showModal(); });
-document.getElementById("menuMyPlan").addEventListener("click", () => { profileMenu.hidden = true; profileBtn.setAttribute("aria-expanded", "false"); document.getElementById("planDialog").showModal(); });
+
 document.getElementById("menuHistory").addEventListener("click", () => { profileMenu.hidden = true; profileBtn.setAttribute("aria-expanded", "false"); if (typeof openHistory === "function") openHistory(); });
 document.getElementById("menuSettings").addEventListener("click", () => { profileMenu.hidden = true; profileBtn.setAttribute("aria-expanded", "false"); const b = document.querySelector(".wt-theme-toggle"); if (b) b.click(); });
 document.getElementById("menuSignOut").addEventListener("click", async () => { const r = await db.auth.signOut(); if (r.error) alert(r.error.message); else { profileMenu.hidden = true; profileBtn.setAttribute("aria-expanded", "false"); } });
