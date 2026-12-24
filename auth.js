@@ -7,6 +7,7 @@ const authBtn = document.getElementById("authBtn");
 const msg = document.getElementById("authMsg");
 const profileDlg = document.getElementById("profileDialog");
 const profileBtn = document.getElementById("profileBtn");
+const profileMenu = document.getElementById("profileMenu");
 let mode = "signup";
 let user = null;
 
@@ -44,14 +45,16 @@ function showUser(u) {
   authBtn.hidden = !!u;
   profileBtn.hidden = !u;
   if (typeof updateLeft === "function") updateLeft();
-  document.getElementById("histBtn").hidden = !u;
   if (u) {
     const meta = u.user_metadata || {};
     const first = meta.first_name || "";
     const label = first || (u.email || "User").split("@")[0];
     const initial = label.charAt(0).toUpperCase() || "T";
     paintAvatar(document.getElementById("avatar"), u, initial);
-    document.getElementById("userName").textContent = first || "Account";
+    document.getElementById("menuName").textContent = [first, meta.last_name || ""].filter(Boolean).join(" ") || "Your account";
+    document.getElementById("menuEmail").textContent = u.email || "";
+    paintAvatar(document.getElementById("menuAvatar"), u, initial);
+    refreshMenuPlan();
     paintAvatar(document.getElementById("profilePreview"), u, initial);
     document.getElementById("profileFirst").value = first;
     document.getElementById("profileEmail").textContent = u.email || "";
@@ -63,7 +66,18 @@ authBtn.addEventListener("click", () => {
   setMode("signup");
   dlg.showModal();
 });
-profileBtn.addEventListener("click", () => profileDlg.showModal());
+profileBtn.addEventListener("click", () => {
+  const opening = profileMenu.hidden;
+  profileMenu.hidden = !opening;
+  profileBtn.setAttribute("aria-expanded", String(opening));
+});
+document.getElementById("menuMyProfile").addEventListener("click", () => { profileMenu.hidden = true; profileBtn.setAttribute("aria-expanded", "false"); profileDlg.showModal(); });
+document.getElementById("menuMyPlan").addEventListener("click", () => { profileMenu.hidden = true; profileBtn.setAttribute("aria-expanded", "false"); document.getElementById("planDialog").showModal(); });
+document.getElementById("menuHistory").addEventListener("click", () => { profileMenu.hidden = true; profileBtn.setAttribute("aria-expanded", "false"); if (typeof openHistory === "function") openHistory(); });
+document.getElementById("menuSettings").addEventListener("click", () => { profileMenu.hidden = true; profileBtn.setAttribute("aria-expanded", "false"); const b = document.querySelector(".wt-theme-toggle"); if (b) b.click(); });
+document.getElementById("menuSignOut").addEventListener("click", async () => { const r = await db.auth.signOut(); if (r.error) alert(r.error.message); else { profileMenu.hidden = true; profileBtn.setAttribute("aria-expanded", "false"); } });
+document.addEventListener("click", e => { if (!profileMenu.hidden && !profileMenu.contains(e.target) && !profileBtn.contains(e.target)) { profileMenu.hidden = true; profileBtn.setAttribute("aria-expanded", "false"); } });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !profileMenu.hidden) { profileMenu.hidden = true; profileBtn.setAttribute("aria-expanded", "false"); profileBtn.focus(); } });
 document.getElementById("profileClose").addEventListener("click", () => profileDlg.close());
 document.getElementById("authSwitch").addEventListener("click", () => setMode(mode === "signup" ? "signin" : "signup"));
 document.getElementById("authClose").addEventListener("click", () => dlg.close());
@@ -150,7 +164,21 @@ async function signOut() {
   if (error) document.getElementById("profileMsg").textContent = error.message;
   else profileDlg.close();
 }
-document.getElementById("profileSignOut").addEventListener("click", signOut);
 
+
+async function refreshMenuPlan() {
+  const planLabel = document.getElementById("menuPlan"), usageLabel = document.getElementById("menuUsage");
+  planLabel.textContent = "Checking plan…"; usageLabel.textContent = "Loading usage";
+  try {
+    const { data } = await db.auth.getSession(), token = data.session?.access_token;
+    if (!token) throw new Error("No active session");
+    const response = await fetch("/api/humanize", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: JSON.stringify({ usageOnly: true }) });
+    const result = await response.json(); if (!response.ok || !result.usage) throw new Error("Usage unavailable");
+    const usage = result.usage, plan = String(usage.plan || "free");
+    planLabel.textContent = plan === "admin" ? "Admin account" : plan.charAt(0).toUpperCase() + plan.slice(1) + " plan";
+    if (usage.limit == null) usageLabel.textContent = plan === "admin" ? "Unlimited access" : "Active subscription";
+    else usageLabel.textContent = Math.max(0, Number(usage.limit) - Number(usage.used || 0)) + " rewrites remaining";
+  } catch { planLabel.textContent = "Plan details"; usageLabel.textContent = "Usage details unavailable"; }
+}
 db.auth.getSession().then(({ data }) => showUser(data.session ? data.session.user : null));
 db.auth.onAuthStateChange((_event, session) => showUser(session ? session.user : null));
