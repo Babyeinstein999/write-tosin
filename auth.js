@@ -54,6 +54,7 @@ function showUser(u) {
     document.getElementById("userName").textContent = first || "Account";
     paintAvatar(document.getElementById("profilePreview"), u, initial);
     document.getElementById("profileFirst").value = first;
+    document.getElementById("profileEmail").textContent = u.email || "";
     document.getElementById("profileLast").value = meta.last_name || "";
   }
 }
@@ -110,12 +111,15 @@ document.getElementById("profileForm").addEventListener("submit", async (e) => {
       }
       const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
       const path = user.id + "/avatar." + ext;
+      const previousPath = user.user_metadata?.avatar_path;
       const { error: uploadError } = await db.storage.from("avatars").upload(path, file, {
         upsert: true, contentType: file.type, cacheControl: "3600"
       });
       if (uploadError) throw uploadError;
       const { data } = db.storage.from("avatars").getPublicUrl(path);
       metadata.avatar_url = data.publicUrl + "?v=" + Date.now();
+      metadata.avatar_path = path;
+      if (previousPath && previousPath !== path) await db.storage.from("avatars").remove([previousPath]);
     }
     const { data, error } = await db.auth.updateUser({ data: metadata });
     if (error) throw error;
@@ -131,10 +135,12 @@ document.getElementById("removePhoto").addEventListener("click", async () => {
   if (!user) return;
   const status = document.getElementById("profileMsg");
   status.textContent = "Removing your custom photo…";
+  const previousPath = user.user_metadata?.avatar_path;
   const { data, error } = await db.auth.updateUser({
-    data: { ...user.user_metadata, avatar_url: null }
+    data: { ...user.user_metadata, avatar_url: null, avatar_path: null }
   });
   if (error) { status.textContent = error.message; return; }
+  if (previousPath) await db.storage.from("avatars").remove([previousPath]);
   showUser(data.user);
   status.textContent = "Custom photo removed.";
 });
