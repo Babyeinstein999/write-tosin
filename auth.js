@@ -8,6 +8,13 @@ const msg = document.getElementById("authMsg");
 const profileDlg = document.getElementById("profileDialog");
 const profileBtn = document.getElementById("profileBtn");
 const profileMenu = document.getElementById("profileMenu");
+const mobileNavToggle = document.getElementById("mobileNavToggle");
+const mobileNavMenu = document.getElementById("mobileNavMenu");
+mobileNavToggle.addEventListener("click", () => {
+  const opening = mobileNavMenu.hidden; mobileNavMenu.hidden = !opening;
+  mobileNavToggle.setAttribute("aria-expanded", String(opening));
+});
+mobileNavMenu.addEventListener("click", e => { if (e.target.closest("a")) { mobileNavMenu.hidden = true; mobileNavToggle.setAttribute("aria-expanded", "false"); } });
 let mode = "signup";
 let user = null;
 
