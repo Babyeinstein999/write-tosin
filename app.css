@@ -145,3 +145,6 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:center;margi
  .mobile-nav-menu a{display:block;padding:9px 11px;border-radius:9px;color:var(--ink);text-decoration:none;font-size:14px}
  .mobile-nav-menu a:hover{background:var(--tint)}
 }
+
+/* Ensure the auth button obeys the hidden state after sign-in. */
+#authBtn[hidden]{display:none!important}
