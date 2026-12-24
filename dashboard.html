@@ -96,7 +96,7 @@ $("out").addEventListener("click", async () => { await db.auth.signOut(); locati
       $("planTxt").textContent = plan === "admin" ? "Admin account." : "Your " + plan + " subscription is active.";
       $("planBar").style.width = "0";
     }
-    else if (d.usage) { $("aPlan").textContent = "Free"; $("planTxt").textContent = d.usage.used + " of " + d.usage.limit + " free rewrites used"; $("planBar").style.width = Math.min(100, d.usage.used / d.usage.limit * 100) + "%"; $("planNote").textContent = d.usage.used >= d.usage.limit ? "You've used your free rewrites. Paid plans aren't open yet." : ""; }
+    else if (d.usage) { $("aPlan").textContent = "Free"; $("planTxt").textContent = d.usage.used + " of " + d.usage.limit + " free rewrites used"; $("planBar").style.width = Math.min(100, d.usage.used / d.usage.limit * 100) + "%"; $("planNote").textContent = d.usage.used >= d.usage.limit ? "You've used your free rewrites. Choose a plan below to continue when checkout is enabled." : ""; }
     else { $("aPlan").textContent = "Unavailable"; $("planTxt").textContent = "Couldn't load your usage."; }
   } catch { $("aPlan").textContent = "Unavailable"; $("planTxt").textContent = "Couldn't load your usage."; }
 })();
